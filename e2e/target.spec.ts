@@ -1,0 +1,96 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+import { buatGambarNoise, catatRequestLuar, periksaStorageKosong, tungguSwMengontrol } from './bantu';
+
+/** Mencatat apakah layar progres sempat muncul (proses bisa selesai sebelum sempat dicek). */
+async function pantauLayarProses(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { layarTampil: boolean };
+    w.layarTampil = false;
+    new MutationObserver(() => {
+      if (document.querySelector('.layar-proses [role="progressbar"]')) w.layarTampil = true;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+}
+
+async function unduhUkuran(page: Page): Promise<number> {
+  const unduh = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Unduh' }).click();
+  return (await readFile(await (await unduh).path())).length;
+}
+
+async function alurTarget200(page: Page, jpg: Buffer) {
+  await page.locator('input[type="file"]').setInputFiles({ name: 'noise.jpg', mimeType: 'image/jpeg', buffer: jpg });
+  await page.getByText('Batasi ukuran file').click();
+  await page.locator('label', { hasText: /^200 KB$/ }).click();
+  await expect(page.getByLabel('Kualitas')).toHaveCount(0);
+  await pantauLayarProses(page);
+  await page.getByRole('button', { name: 'Proses' }).click();
+  await expect(page.getByText(/^Selesai:.*\(kualitas \d,\d\d, \d+ langkah\)$/)).toBeVisible({ timeout: 60_000 });
+  expect(await page.evaluate(() => (window as unknown as { layarTampil: boolean }).layarTampil)).toBe(true);
+  expect(await unduhUkuran(page)).toBeLessThan(200 * 1024);
+  await page.getByRole('button', { name: 'Mulai lagi' }).click();
+}
+
+test('target 200 KB: JPG noise > 3 MB jadi di bawah 200 KB — online lalu offline', async ({ page, context, baseURL }) => {
+  test.setTimeout(180_000);
+  const luar = catatRequestLuar(context, baseURL ?? '');
+  await page.goto('/');
+  await tungguSwMengontrol(page);
+  const jpg = await buatGambarNoise(page, 4000, 3000, 'image/jpeg', 0.92);
+  expect(jpg.length).toBeGreaterThan(3 * 1024 * 1024);
+
+  await alurTarget200(page, jpg);
+  await context.setOffline(true);
+  await page.reload();
+  await alurTarget200(page, jpg);
+
+  expect(luar).toEqual([]);
+  expect(await periksaStorageKosong(page)).toEqual({ local: 0, session: 0, idb: 0, cookie: '' });
+});
+
+test('nilai bebas 350 KB dari slider: hasil di bawah 350 KB', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  const jpg = await buatGambarNoise(page, 3000, 2000, 'image/jpeg', 0.92);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'noise.jpg', mimeType: 'image/jpeg', buffer: jpg });
+  await page.getByText('Batasi ukuran file').click();
+  await page.getByLabel('Target maksimum').fill('350');
+  await expect(page.getByRole('slider', { name: 'Target maksimum' })).toHaveAttribute('aria-valuetext', '350 KB');
+  await expect(page.locator('.layar-digital-nilai')).toHaveText('350');
+  await page.getByRole('button', { name: 'Proses' }).click();
+  await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
+  expect(await unduhUkuran(page)).toBeLessThan(350 * 1024);
+});
+
+test('PNG noise ke 100 KB: dimensi diperkecil sampai di bawah target, dalam 30 detik', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  const png = await buatGambarNoise(page, 1500, 1000, 'image/png');
+  await page.locator('input[type="file"]').setInputFiles({ name: 'noise.png', mimeType: 'image/png', buffer: png });
+  await page.getByText('Batasi ukuran file').click();
+  await page.locator('label', { hasText: /^100 KB$/ }).click();
+  const t0 = Date.now();
+  await page.getByRole('button', { name: 'Proses' }).click();
+  await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 30_000 });
+  expect(Date.now() - t0).toBeLessThan(30_000);
+  expect(await unduhUkuran(page)).toBeLessThan(100 * 1024);
+  const [lebar] = await page.getByAltText('Foto hasil').evaluate((img: HTMLImageElement) => [img.naturalWidth]);
+  expect(lebar).toBeLessThan(1500);
+});
+
+test('"Mulai lagi" di tengah pencarian target: progres berhenti, tidak ada progres basi', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  const jpg = await buatGambarNoise(page, 6000, 4000, 'image/jpeg', 0.9);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'besar.jpg', mimeType: 'image/jpeg', buffer: jpg });
+  await page.getByText('Batasi ukuran file').click();
+  await page.locator('label', { hasText: /^100 KB$/ }).click();
+  await page.getByRole('button', { name: 'Proses' }).click();
+  await expect(page.locator('.layar-proses-log li').first()).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Mulai lagi' }).click();
+  await expect(page.getByRole('heading', { name: 'Taruh foto atau PDF di sini' })).toBeVisible();
+  await page.waitForTimeout(3000);
+  await expect(page.locator('.layar-proses')).toHaveCount(0);
+  await expect(page.locator('.status')).toHaveText('');
+});

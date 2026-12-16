@@ -1,0 +1,183 @@
+# Uji setiap push dan PR; deploy ke Cloudflare hanya dari main di repo asli.
+# Jalur normal (push ke main): versi pratinjau diunggah, diperiksa (cek:situs), baru diaktifkan.
+# Jalur pertama (manual, input pertama=true): Worker belum ada sehingga belum ada preview URL;
+# `wrangler deploy` dijalankan dari CI lalu URL utama diperiksa.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pertama:
+        description: 'Deploy pertama (Worker belum ada): langsung wrangler deploy tanpa versi pratinjau'
+        type: boolean
+        default: false
+
+# Default paling sempit; tidak ada job yang perlu menulis ke repo.
+permissions:
+  contents: read
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run cek:dist
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+
+  deploy:
+    needs: cek
+    # Hanya dari main di repo asli: push, atau dijalankan manual (workflow_dispatch) di main.
+    # PR (termasuk dari fork) dan fork yang push ke main-nya sendiri tidak pernah masuk job ini,
+    # jadi tidak pernah melihat secret Cloudflare.
+    if: >-
+      github.repository == 'devanoahmadd/kompres-foto-lokal' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      PERTAMA: ${{ github.event_name == 'workflow_dispatch' && inputs.pertama }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # dist yang dibangun ulang di job ini yang akan diunggah, jadi harus diperiksa juga.
+      - run: npm run cek:dist
+
+      # ---- Jalur normal: unggah versi pratinjau → periksa → aktifkan ----
+      - name: Unggah versi pratinjau
+        id: unggah
+        if: env.PERTAMA != 'true'
+        # Secret Cloudflare hanya di langkah yang menjalankan wrangler.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Keluaran mesin wrangler (ND-JSON), lebih kuat daripada mengurai teks.
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+        run: |
+          npx wrangler versions upload
+          node -e '
+            const fs = require("node:fs");
+            const baris = fs.readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, "utf8").split("\n").filter(Boolean);
+            const v = baris.map((b) => JSON.parse(b)).find((o) => o.type === "version-upload");
+            if (!v || !v.version_id || !v.preview_url) {
+              console.error("Version ID atau Version Preview URL tidak ditemukan di keluaran wrangler.");
+              console.error("Bila Worker belum pernah di-deploy, jalankan workflow ini manual dengan pertama=true.");
+              process.exit(1);
+            }
+            // Preview URL: https://<awalan-versi>-kompres-foto-lokal.<subdomain>.workers.dev
+            // URL utama: buang awalan versi dari label pertama host.
+            const u = new URL(v.preview_url);
+            const [label, ...sisa] = u.hostname.split(".");
+            const akhiran = "-kompres-foto-lokal";
+            if (!label.endsWith(akhiran)) {
+              console.error("Format Version Preview URL tidak dikenal: " + v.preview_url);
+              process.exit(1);
+            }
+            const utama = "https://" + ["kompres-foto-lokal", ...sisa].join(".");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,
+              "id=" + v.version_id + "\npreview=" + v.preview_url + "\nutama=" + utama + "\n");
+          '
+
+      # Nilai keluaran dilewatkan lewat env (bukan disisipkan ke skrip) agar aman dari injeksi.
+      - name: Periksa versi pratinjau
+        if: env.PERTAMA != 'true'
+        env:
+          URL_PRATINJAU: ${{ steps.unggah.outputs.preview }}
+        run: |
+          # Versi pratinjau bisa belum siap sesaat setelah diunggah: coba hingga 6 kali, jeda 10 detik.
+          lulus=false
+          for i in 1 2 3 4 5 6; do
+            if npm run cek:situs -- "$URL_PRATINJAU"; then lulus=true; break; fi
+            echo "Percobaan $i gagal."
+            if [ "$i" -lt 6 ]; then sleep 10; fi
+          done
+          if [ "$lulus" != true ]; then
+            echo "cek:situs gagal pada 6 percobaan; versi pratinjau tidak diaktifkan."
+            exit 1
+          fi
+
+      - name: Aktifkan versi
+        if: env.PERTAMA != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ID_VERSI: ${{ steps.unggah.outputs.id }}
+        run: npx wrangler versions deploy "$ID_VERSI@100%" --yes
+
+      # ---- Jalur pertama: Worker belum ada, langsung deploy dari CI ----
+      - name: Deploy pertama
+        id: pertama
+        if: env.PERTAMA == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Keluaran mesin wrangler (ND-JSON), lebih kuat daripada mengurai teks.
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+        run: |
+          npx wrangler deploy
+          node -e '
+            const fs = require("node:fs");
+            const baris = fs.readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, "utf8").split("\n").filter(Boolean);
+            const d = baris.map((b) => JSON.parse(b)).find((o) => o.type === "deploy");
+            // Entri "deploy": version_id dan targets (hostname, mis. kompres-foto-lokal.<subdomain>.workers.dev).
+            const host = (d?.targets ?? []).map((t) => String(t).replace(/^https?:\/\//, "").replace(/\/.*$/, ""))
+              .find((t) => t.startsWith("kompres-foto-lokal.") && t.endsWith(".workers.dev"));
+            if (!d || !d.version_id || !host) {
+              console.error("version_id atau target workers.dev tidak ditemukan di keluaran wrangler deploy.");
+              process.exit(1);
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "id=" + d.version_id + "\nutama=https://" + host + "\n");
+          '
+
+      # ---- Kedua jalur: periksa URL utama setelah aktif ----
+      - name: Periksa URL utama
+        env:
+          ID_VERSI: ${{ steps.unggah.outputs.id || steps.pertama.outputs.id }}
+          URL_UTAMA: ${{ steps.unggah.outputs.utama || steps.pertama.outputs.utama }}
+        run: |
+          # Versi baru perlu waktu tersebar di edge: coba hingga 6 kali, jeda 10 detik.
+          # Dianggap gagal hanya bila semua percobaan gagal.
+          lulus=false
+          for i in 1 2 3 4 5 6; do
+            if npm run cek:situs -- "$URL_UTAMA"; then lulus=true; break; fi
+            echo "Percobaan $i gagal."
+            if [ "$i" -lt 6 ]; then sleep 10; fi
+          done
+          if [ "$lulus" != true ]; then
+            {
+              echo "## Pemeriksaan URL utama GAGAL"
+              echo ""
+              echo "Versi \`$ID_VERSI\` **sudah aktif** di $URL_UTAMA,"
+              echo "tetapi cek:situs gagal pada 6 percobaan setelah aktif. Periksa log langkah ini;"
+              echo "bila perlu kembalikan versi sebelumnya dengan \`npx wrangler rollback\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "Versi \`$ID_VERSI\` aktif dan lolos cek:situs di $URL_UTAMA." >> "$GITHUB_STEP_SUMMARY"

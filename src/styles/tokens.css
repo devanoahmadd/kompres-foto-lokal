@@ -1,0 +1,39 @@
+/* Token desain "panel instrumen". Sumber: dokumen desain lokal (tidak ada di repo publik) */
+:root {
+  /* Warna */
+  --meja: #EDEDEA;        /* latar halaman */
+  --kertas: #FFFFFF;      /* panel opsi */
+  --layar: #191918;       /* area kerja dan preview */
+  --tinta: #121212;       /* teks, tombol sekunder */
+  --sinyal: #FF5A1F;      /* tombol Proses, progres, hasil */
+  --sorot: #FFE9DF; /* latar istilah tersorot di panduan */
+  --teks-2: #3D3D3A;      /* teks sekunder */
+  --teks-3: #5E5E5A;      /* keterangan kecil */
+  --garis: #DEDED9;       /* garis panel terang */
+  --layar-teks: #F2F2EF;  /* teks di layar gelap */
+  --layar-garis: #2C2C2A; /* garis/track di layar gelap */
+  --tuts: #F4F4F1;        /* muka tombol fisik */
+  --tuts-bayang: #A8A8A2; /* bayangan bawah tombol fisik */
+  --led-hijau: #2BB673;   /* lampu status offline */
+  --mati-latar: #DEDED9;  /* tombol tidak aktif */
+  --mati-teks: #4A4A46;   /* teks tombol tidak aktif (kontras ≥ 4,5) */
+
+  /* Huruf */
+  --font-judul: 'Space Grotesk', system-ui, sans-serif;
+  --font-teks: 'Inter', system-ui, sans-serif;
+  --font-angka: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Bentuk */
+  --radius-panel: 16px;
+  --radius-kartu: 12px;
+
+  /* Gerak */
+  --d-tekan: 120ms;
+  --d-pilih: 200ms;
+  --d-drop: 320ms;
+  --d-panel: 420ms;
+  --d-bar: 900ms;
+  --d-pindai: 1100ms;
+  --ease-masuk: cubic-bezier(.2,.8,.2,1);
+  --ease-pegas: cubic-bezier(.34,1.56,.64,1); /* kenop, tuas, tombol muncul */
+}

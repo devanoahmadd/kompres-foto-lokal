@@ -1,0 +1,41 @@
+# Dependensi
+node_modules/
+
+# Build
+dist/
+dev-dist/
+*.tsbuildinfo
+coverage/
+
+# Env & rahasia
+.env
+.env.*
+!.env.example
+
+# Claude Code lokal
+.claude/settings.local.json
+
+# Log
+*.log
+npm-debug.log*
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# File uji pribadi (jangan commit foto/dokumen asli)
+samples/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Wrangler (Cloudflare) lokal
+.wrangler/
+
+# Dokumen kerja lokal (tidak ikut repo publik)
+docs/
+.superpowers/

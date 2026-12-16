@@ -1,0 +1,12 @@
+// Konfigurasi Cloudflare Workers static assets: hanya menyajikan dist/, tanpa kode Worker.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kompres-foto-lokal",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "preview_urls": true,
+  "workers_dev": true
+}

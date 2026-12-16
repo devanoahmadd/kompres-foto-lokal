@@ -1,0 +1,51 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--meja);
+  color: var(--tinta);
+  font-family: var(--font-teks);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-judul);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+}
+
+/* Angka (ukuran, dimensi, DPI, persen) selalu mono agar mudah dibandingkan */
+.angka {
+  font-family: var(--font-angka);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sinyal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* Tanpa gerak sama sekali: setiap komponen sudah dirancang tampil di keadaan akhirnya. */
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
