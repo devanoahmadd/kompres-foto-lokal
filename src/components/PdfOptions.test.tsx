@@ -68,7 +68,9 @@ describe('PdfOptions: kompres PDF', () => {
   it('kalimat soal target di penjelas hanya muncul bila "Batasi ukuran" aktif', () => {
     expect(pdf({ targetKb: 200 })).toContain('Ukurannya belum tentu di bawah target.');
     const penjelas = (html: string) => /id="[^"]*-mode-bantu">([^<]*)</.exec(html)?.[1] ?? '';
-    expect(penjelas(pdf({ targetKb: null }))).not.toContain('target');
+    const tanpaTeks = penjelas(pdf({ targetKb: null }));
+    expect(tanpaTeks).toBe('Tulisan tetap tajam dan bisa disalin. Cocok untuk CV atau dokumen digital.');
+    expect(tanpaTeks).not.toContain('target');
     expect(pdf({ targetKb: 200, modeKompres: 'raster' })).toContain('jadi hasilnya pasti di bawah target.');
     const tanpa = pdf({ targetKb: null, modeKompres: 'raster' });
     expect(tanpa).toContain('Setiap halaman dijadikan gambar.');
