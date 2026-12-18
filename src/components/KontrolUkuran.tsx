@@ -70,8 +70,10 @@ export default function KontrolUkuran({ kualitas, targetKb, lossy, nonaktif, lab
             meter={rasio === undefined ? undefined : Math.min(1, rasio)}
             catatan={rasio !== undefined && rasio < 1 ? `hemat ${Math.round((1 - rasio) * 100)}%` : undefined}
           />
-          <Kenop nilai={targetKb} label={labelTarget} nonaktif={nonaktif} keterangan={`${id}-bantu`} onUbah={(kb) => onUbah({ targetKb: kb })} />
-          <div className="pilihan-fisik pilihan-preset">
+          <p className="judul-kecil" id={`${id}-judul-preset`}>
+            Pilih target:
+          </p>
+          <div className="pilihan-fisik pilihan-preset" role="radiogroup" aria-labelledby={`${id}-judul-preset`}>
             {PRESET_KB.map((kb) => (
               <span key={kb}>
                 <input
@@ -86,6 +88,8 @@ export default function KontrolUkuran({ kualitas, targetKb, lossy, nonaktif, lab
               </span>
             ))}
           </div>
+          <p className="judul-kecil">Atau putar untuk angka lain:</p>
+          <Kenop nilai={targetKb} label={labelTarget} nonaktif={nonaktif} keterangan={`${id}-bantu`} onUbah={(kb) => onUbah({ targetKb: kb })} />
           <p className="redup" id={`${id}-bantu`}>
             Tingkat kompresi dicari otomatis. Hasil selalu di bawah target.
           </p>

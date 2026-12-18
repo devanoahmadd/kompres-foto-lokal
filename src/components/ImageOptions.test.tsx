@@ -60,6 +60,22 @@ describe('ImageOptions: target ukuran', () => {
     expect(html).toContain('>350<');
   });
 
+  it('target aktif: tombol preset di atas kenop dengan judul "Pilih target:"', () => {
+    // renderToString: urutan dalam string = urutan dokumen.
+    const html = render({ targetKb: 200 });
+    const urutan = [
+      html.indexOf('>Pilih target:<'),
+      html.indexOf('>200 KB<'),
+      html.indexOf('>Atau putar untuk angka lain:<'),
+      html.indexOf('aria-label="Target maksimum"') >= 0 ? html.indexOf('aria-label="Target maksimum"') : html.indexOf('>Target maksimum<'),
+    ];
+    for (const i of urutan) expect(i).toBeGreaterThan(-1);
+    expect([...urutan].sort((a, b) => a - b)).toEqual(urutan);
+    const idJudul = html.match(/<p class="judul-kecil" id="([^"]+)">Pilih target:<\/p>/)?.[1];
+    expect(idJudul).toBeTruthy();
+    expect(html).toContain(`role="radiogroup" aria-labelledby="${idJudul}"`);
+  });
+
   it('tidak memakai gaya pill/chip', () => {
     expect(render({ targetKb: 200 })).not.toContain('pilihan-chip');
     expect(render({ targetKb: 200 })).toContain('pilihan-fisik');

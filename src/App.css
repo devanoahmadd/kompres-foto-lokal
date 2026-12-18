@@ -830,8 +830,42 @@
 }
 
 .pilihan-preset label {
+  min-height: 44px;
   font-size: 13px;
   padding: 6px 4px;
+}
+
+/* Tombol target yang belum dipilih bergaris tepi jelas: terbaca sebagai tuts yang bisa ditekan.
+   Garis dipasang di semua label (yang terpilih berlatar --tinta, garisnya menyatu) agar ukuran tak bergeser. */
+.pilihan-preset label {
+  border: 1.5px solid var(--tinta);
+}
+
+/* Judul kecil di atas grup tombol target dan kenop. */
+.opsi p.judul-kecil {
+  margin: 4px 0 -4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teks-2);
+}
+
+/* HP: 3 + 2 per baris (baris kedua di tengah), sentuh ≥ 44 px. */
+@media (max-width: 900px) {
+  .pilihan-preset {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .pilihan-preset > span {
+    grid-column: span 2;
+  }
+
+  .pilihan-preset > span:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+
+  .pilihan-preset label {
+    font-size: 15px;
+  }
 }
 
 .pilihan-preset label::before {

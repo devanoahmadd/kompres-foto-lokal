@@ -32,6 +32,8 @@ test('kenop target: seret cakram searah jarum jam menaikkan nilai, tidak melompa
   await page.waitForFunction(() =>
     (document.querySelector('.opsi')?.getAnimations({ subtree: true }) ?? []).every((a) => a.playState !== 'running'),
   );
+  // Tombol target kini di atas kenop: kenop bisa berada di bawah layar laptop, gulir dulu.
+  await page.locator('.kenop-cakram').scrollIntoViewIfNeeded();
   const kotak = await page.locator('.kenop-cakram').boundingBox();
   if (!kotak) throw new Error('kenop tidak terlihat');
   const cx = kotak.x + kotak.width / 2;
@@ -185,6 +187,40 @@ test.describe('ponsel 375 px', () => {
     await page.getByRole('button', { name: 'Proses' }).click();
     await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
     expect(await lebarLebih()).toBe(0);
+  });
+
+  test('tombol target 3 + 2 per baris, tinggi ≥ 44 px', async ({ page }) => {
+    await page.goto('/');
+    const png = await buatGambarUji(page, 800, 600);
+    await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
+    await page.getByText('Batasi ukuran file').click();
+    await page.waitForFunction(() =>
+      (document.querySelector('.opsi')?.getAnimations({ subtree: true }) ?? []).every((a) => a.playState !== 'running'),
+    );
+    const kotak = await page.locator('.pilihan-preset > span').evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, w: r.width, h: r.height };
+      }),
+    );
+    expect(kotak).toHaveLength(5);
+    for (const k of kotak) expect(k.h).toBeGreaterThanOrEqual(44);
+    const [a, b, c, d, e] = kotak;
+    if (!a || !b || !c || !d || !e) throw new Error('tombol target kurang');
+    for (const k of [b, c]) expect(Math.abs(k.y - a.y)).toBeLessThan(1);
+    expect(Math.abs(e.y - d.y)).toBeLessThan(1);
+    expect(d.y).toBeGreaterThan(a.y);
+    // Baris kedua di tengah: sela kiri dan kanan sama.
+    const kiri = d.x - a.x;
+    const kanan = c.x + c.w - (e.x + e.w);
+    expect(Math.abs(kiri - kanan)).toBeLessThan(2);
+    // Urutan: judul "Pilih target:" → tombol → "Atau putar untuk angka lain:" → kenop.
+    const yJudul = (await page.getByText('Pilih target:').boundingBox())!.y;
+    const yPutar = (await page.getByText('Atau putar untuk angka lain:').boundingBox())!.y;
+    const yKenop = (await page.locator('.kenop').boundingBox())!.y;
+    expect(yJudul).toBeLessThan(a.y);
+    expect(d.y).toBeLessThan(yPutar);
+    expect(yPutar).toBeLessThan(yKenop);
   });
 });
 

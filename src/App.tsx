@@ -276,7 +276,7 @@ export default function App() {
           <h1>Kompres Foto Lokal</h1>
           <p className="kepala-status">
             <span className="led-hidup" aria-hidden="true" />
-            Offline · file tidak pernah keluar dari laptop ini
+            Offline · file tidak pernah keluar dari perangkat ini
           </p>
           <button type="button" className="tombol-bantuan" onClick={() => bukaPanduan()}>
             <span className="bantuan-bulat angka" aria-hidden="true">

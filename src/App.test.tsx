@@ -25,7 +25,8 @@ describe('App', () => {
   });
 
   it('kepala: lampu offline dengan keterangan privasi', () => {
-    expect(html).toContain('Offline · file tidak pernah keluar dari laptop ini');
+    expect(html).toContain('Offline · file tidak pernah keluar dari perangkat ini');
+    expect(html).not.toContain('laptop ini');
     expect(html).toContain('class="led-hidup"');
   });
 
