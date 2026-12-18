@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { buatGambarNoise, catatRequestLuar, periksaStorageKosong, tungguSwMengontrol } from './bantu';
+import { buatGambarNoise, buatGambarUji, catatRequestLuar, periksaStorageKosong, tungguSwMengontrol } from './bantu';
 
 /** Mencatat apakah layar progres sempat muncul (proses bisa selesai sebelum sempat dicek). */
 async function pantauLayarProses(page: Page) {
@@ -21,9 +21,9 @@ async function unduhUkuran(page: Page): Promise<number> {
 
 async function alurTarget200(page: Page, jpg: Buffer) {
   await page.locator('input[type="file"]').setInputFiles({ name: 'noise.jpg', mimeType: 'image/jpeg', buffer: jpg });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   await page.locator('label', { hasText: /^200 KB$/ }).click();
-  await expect(page.getByLabel('Kualitas')).toHaveCount(0);
+  await expect(page.getByRole('slider', { name: 'Kualitas' })).toHaveCount(0);
   await pantauLayarProses(page);
   await page.getByRole('button', { name: 'Proses' }).click();
   await expect(page.getByText(/^Selesai:.*\(kualitas \d,\d\d, \d+ langkah\)$/)).toBeVisible({ timeout: 60_000 });
@@ -54,7 +54,7 @@ test('nilai bebas 350 KB dari slider: hasil di bawah 350 KB', async ({ page }) =
   await page.goto('/');
   const jpg = await buatGambarNoise(page, 3000, 2000, 'image/jpeg', 0.92);
   await page.locator('input[type="file"]').setInputFiles({ name: 'noise.jpg', mimeType: 'image/jpeg', buffer: jpg });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   await page.getByLabel('Target maksimum').fill('350');
   await expect(page.getByRole('slider', { name: 'Target maksimum' })).toHaveAttribute('aria-valuetext', '350 KB');
   await expect(page.locator('.layar-digital-nilai')).toHaveText('350');
@@ -68,7 +68,7 @@ test('PNG noise ke 100 KB: dimensi diperkecil sampai di bawah target, dalam 30 d
   await page.goto('/');
   const png = await buatGambarNoise(page, 1500, 1000, 'image/png');
   await page.locator('input[type="file"]').setInputFiles({ name: 'noise.png', mimeType: 'image/png', buffer: png });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   await page.locator('label', { hasText: /^100 KB$/ }).click();
   const t0 = Date.now();
   await page.getByRole('button', { name: 'Proses' }).click();
@@ -84,7 +84,7 @@ test('"Mulai lagi" di tengah pencarian target: progres berhenti, tidak ada progr
   await page.goto('/');
   const jpg = await buatGambarNoise(page, 6000, 4000, 'image/jpeg', 0.9);
   await page.locator('input[type="file"]').setInputFiles({ name: 'besar.jpg', mimeType: 'image/jpeg', buffer: jpg });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   await page.locator('label', { hasText: /^100 KB$/ }).click();
   await page.getByRole('button', { name: 'Proses' }).click();
   await expect(page.locator('.layar-proses-log li').first()).toBeVisible({ timeout: 30_000 });
@@ -93,4 +93,25 @@ test('"Mulai lagi" di tengah pencarian target: progres berhenti, tidak ada progr
   await page.waitForTimeout(3000);
   await expect(page.locator('.layar-proses')).toHaveCount(0);
   await expect(page.locator('.status')).toHaveText('');
+});
+
+test('bawaan ukuran file: JPG langsung "Batasi ukuran" 200 KB; tuas pindah ke "Atur kualitas"; PNG bawaan "Ukuran asli"', async ({ page }) => {
+  await page.goto('/');
+  const jpg = await buatGambarNoise(page, 800, 600, 'image/jpeg', 0.9);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: jpg });
+  await expect(page.getByRole('radio', { name: 'Batasi ukuran' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: '200 KB' })).toBeChecked();
+  await expect(page.getByRole('slider', { name: 'Kualitas' })).toHaveCount(0);
+  // Pindah cara cukup satu ketukan pada label tuas.
+  await page.getByText('Atur kualitas', { exact: true }).click();
+  await expect(page.getByRole('slider', { name: 'Kualitas' })).toBeVisible();
+  await expect(page.getByText('Pilih target:')).toHaveCount(0);
+  await page.getByText('Batasi ukuran', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: '200 KB' })).toBeChecked();
+
+  await page.getByRole('button', { name: 'Mulai lagi' }).click();
+  const png = await buatGambarUji(page, 800, 600);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'gambar.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByRole('radio', { name: 'Ukuran asli' })).toBeChecked();
+  await expect(page.getByText('Pilih target:')).toHaveCount(0);
 });

@@ -53,7 +53,9 @@ describe('TEKS_BANTUAN', () => {
 
   it('ukuran file mencakup kualitas dan batas ukuran', () => {
     expect(TEKS_BANTUAN.ukuranFile.teks).toContain('**Kualitas**');
-    expect(TEKS_BANTUAN.ukuranFile.teks).toContain('**Batasi ukuran file**');
+    expect(TEKS_BANTUAN.ukuranFile.teks).toContain('**Batasi ukuran**');
+    expect(TEKS_BANTUAN.ukuranFile.teks).toContain('**Atur kualitas**');
+    expect(TEKS_BANTUAN.ukuranFile.teks).not.toContain('nyalakan');
   });
 
   it('4 langkah pemakaian dan 3 kelompok', () => {

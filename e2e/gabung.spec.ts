@@ -107,7 +107,7 @@ test('gabung + batasi 100 KB mode pasti → hasil < 100 KB; offline tanpa reques
   await expect(page.getByRole('heading', { name: 'Opsi gabung' })).toBeVisible({ timeout: 30_000 });
   // Halaman seukuran foto (perilaku M6): foto noise yang diperbesar ke A4 memang tak terbaca di 100 KB.
   await page.getByLabel('Ikuti asli').check();
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   await page.getByText('Pasti di bawah target').click();
   await page.getByLabel('Target maksimum file').fill('100');
   await page.getByRole('button', { name: 'Proses' }).click();
@@ -261,7 +261,7 @@ test('Dokumen hitam-putih: scan gelap 2 halaman → di bawah 100 KB dan lebih ke
     { name: 'transkrip.jpg', mimeType: 'image/jpeg', buffer: b },
   ]);
   await expect(page.getByRole('heading', { name: 'Opsi gabung' })).toBeVisible({ timeout: 30_000 });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   await page.getByText('Pasti di bawah target').click();
   await page.getByLabel('Target maksimum file').fill('100');
 

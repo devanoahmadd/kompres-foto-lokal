@@ -34,7 +34,7 @@ async function siapkanKompres(page: Page, nama: string, buffer: Buffer) {
 }
 
 async function pilihTarget(page: Page, kb: string) {
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   await page.getByLabel('Target maksimum file').fill(kb);
 }
 

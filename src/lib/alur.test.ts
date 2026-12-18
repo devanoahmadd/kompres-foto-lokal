@@ -33,6 +33,11 @@ describe('opsiAwal', () => {
     expect(opsiAwal('png')).toEqual({ format: 'png', kualitas: 0.85, resize: { mode: 'persen', persen: 100 }, targetKb: null });
     expect(opsiAwal('jpg').format).toBe('jpg');
   });
+
+  it('bawaan ukuran file: JPG dibatasi 200 KB; PNG ukuran asli (tanpa batas) agar dimensi tidak diperkecil diam-diam', () => {
+    expect(opsiAwal('jpg').targetKb).toBe(200);
+    expect(opsiAwal('png').targetKb).toBeNull();
+  });
 });
 
 describe('alurReducer', () => {

@@ -108,7 +108,7 @@ test('foto → PDF dengan target 200 KB: file PDF valid satu halaman di bawah 20
   const jpg = await buatGambarNoise(page, 3000, 2000, 'image/jpeg', 0.92);
   await page.locator('input[type="file"]').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: jpg });
   await page.locator('label', { hasText: /^PDF$/ }).click();
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   await page.locator('label', { hasText: /^200 KB$/ }).click();
   await page.getByRole('button', { name: 'Proses' }).click();
   await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 90_000 });

@@ -21,8 +21,9 @@ describe('ImageOptions', () => {
   });
 
   it('PNG tidak punya slider kualitas', () => {
-    expect(render({ format: 'jpg' })).toContain('Kualitas');
-    expect(render({ format: 'png' })).not.toContain('Kualitas');
+    // Mode "Atur kualitas" (tanpa target): JPG punya slider, PNG tidak.
+    expect(render({ format: 'jpg', targetKb: null })).toContain('Kualitas');
+    expect(render({ format: 'png', targetKb: null })).not.toContain('Kualitas');
   });
 
   it('pratinjau dimensi hasil', () => {
@@ -38,11 +39,27 @@ describe('ImageOptions', () => {
 });
 
 describe('ImageOptions: target ukuran', () => {
-  it('nonaktif: ada saklar "Batasi ukuran file", tanpa tombol preset', () => {
+  it('tuas radio "Batasi ukuran" | "Atur kualitas", bukan centang', () => {
     const html = render({ targetKb: null });
-    expect(html).toContain('Batasi ukuran file');
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).not.toContain('Batasi ukuran file');
+    expect(html).toMatch(/<div class="tuas" data-posisi="bebas">/);
+    expect(html).toMatch(/<input type="radio"[^>]*\/><label[^>]*>Batasi ukuran<\/label>/);
+    expect(html).toMatch(/<input type="radio"[^>]*checked=""[^>]*\/><label[^>]*>Atur kualitas<\/label>/);
     expect(html).not.toContain('>200 KB<');
     expect(html).toContain('Kualitas');
+  });
+
+  it('target aktif: tuas di posisi "Batasi ukuran"', () => {
+    const html = render({ targetKb: 200 });
+    expect(html).toMatch(/<div class="tuas" data-posisi="target">/);
+    expect(html).toMatch(/<input type="radio"[^>]*checked=""[^>]*\/><label[^>]*>Batasi ukuran<\/label>/);
+  });
+
+  it('PNG: pilihan kedua "Ukuran asli" (tanpa slider kualitas)', () => {
+    const html = render({ format: 'png', targetKb: null });
+    expect(html).toMatch(/<input type="radio"[^>]*checked=""[^>]*\/><label[^>]*>Ukuran asli<\/label>/);
+    expect(html).not.toContain('Atur kualitas');
   });
 
   it('aktif 200 KB: preset 200 KB terpilih, slider target, kualitas disembunyikan', () => {
@@ -84,7 +101,7 @@ describe('ImageOptions: target ukuran', () => {
 
 describe('ImageOptions: format PDF', () => {
   it('PDF punya slider kualitas (isinya JPEG) dan penjelasan singkat', () => {
-    const html = render({ format: 'pdf' });
+    const html = render({ format: 'pdf', targetKb: null });
     expect(html).toContain('Kualitas');
     expect(html).toContain('Satu halaman seukuran foto.');
   });

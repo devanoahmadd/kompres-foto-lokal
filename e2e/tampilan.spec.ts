@@ -6,7 +6,7 @@ test('kenop target: keyboard (panah, PageUp, Home/End) dan satuan terbaca', asyn
   await page.goto('/');
   const png = await buatGambarUji(page, 800, 600);
   await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   const kenop = page.getByRole('slider', { name: 'Target maksimum' });
   await expect(kenop).toHaveAttribute('aria-valuetext', '200 KB');
   await kenop.focus();
@@ -26,7 +26,7 @@ test('kenop target: seret cakram searah jarum jam menaikkan nilai, tidak melompa
   await page.goto('/');
   const png = await buatGambarUji(page, 800, 600);
   await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   const kenop = page.getByRole('slider', { name: 'Target maksimum' });
   // Tunggu animasi masuk panel opsi selesai agar posisi kenop sudah tetap.
   await page.waitForFunction(() =>
@@ -56,7 +56,7 @@ test('kenop: roda tidak membajak scroll saat kenop belum dipegang; klik pusat ti
   await page.goto('/');
   const png = await buatGambarUji(page, 800, 600);
   await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   const kenop = page.getByRole('slider', { name: 'Target maksimum' });
   await page.waitForFunction(() =>
     (document.querySelector('.opsi')?.getAnimations({ subtree: true }) ?? []).every((a) => a.playState !== 'running'),
@@ -127,9 +127,8 @@ test('alur penuh hanya dengan keyboard: pilih file, opsi, kenop, Proses, Unduh, 
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('radio', { name: 'WebP' })).toBeChecked();
 
-  // Saklar target, lalu kenop dengan keyboard.
-  await tabKe(page, (e) => e.nama === 'Batasi ukuran file');
-  await page.keyboard.press('Space');
+  // Foto JPG: "Batasi ukuran" sudah terpilih bawaan; langsung ke kenop dengan keyboard.
+  await expect(page.getByRole('radio', { name: 'Batasi ukuran' })).toBeChecked();
   await tabKe(page, (e) => e.nama === 'Target maksimum');
   await page.keyboard.press('End');
   await expect(page.getByRole('slider', { name: 'Target maksimum' })).toHaveAttribute('aria-valuetext', '1 MB');
@@ -179,7 +178,7 @@ test.describe('ponsel 375 px', () => {
     expect(await lebarLebih()).toBe(0);
     const png = await buatGambarUji(page, 3000, 2000);
     await page.locator('input[type="file"]').setInputFiles({ name: 'foto-dengan-nama-yang-sangat-panjang-sekali.png', mimeType: 'image/png', buffer: png });
-    await page.getByText('Batasi ukuran file').click();
+    await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
     expect(await lebarLebih()).toBe(0);
     const kerja = await page.getByRole('region', { name: 'Area kerja' }).boundingBox();
     const opsi = await page.getByRole('complementary', { name: 'Opsi' }).boundingBox();
@@ -222,7 +221,7 @@ test.describe('ponsel 375 px', () => {
     await page.goto('/');
     const png = await buatGambarUji(page, 800, 600);
     await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
-    await page.getByText('Batasi ukuran file').click();
+    await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
     await page.waitForFunction(() =>
       (document.querySelector('.opsi')?.getAnimations({ subtree: true }) ?? []).every((a) => a.playState !== 'running'),
     );
@@ -281,7 +280,7 @@ test('kenop: sorotan pembaca layar seukuran kenop, bukan titik 1 px', async ({ p
   await page.goto('/');
   const png = await buatGambarUji(page, 800, 600);
   await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   const slider = await page.getByRole('slider', { name: 'Target maksimum' }).boundingBox();
   const kenop = await page.locator('.kenop').boundingBox();
   expect(slider && kenop).toBeTruthy();
@@ -302,7 +301,7 @@ test('laptop: Proses tidak menggulir halaman', async ({ page }) => {
   await page.goto('/');
   const png = await buatGambarUji(page, 800, 600);
   await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
-  await page.getByText('Batasi ukuran file').click();
+  await page.getByRole('radio', { name: 'Batasi ukuran' }).check();
   // Halaman sudah digulir (tombol Proses di layar, area kerja sebagian di atas layar).
   const proses = page.getByRole('button', { name: 'Proses' });
   await proses.scrollIntoViewIfNeeded();

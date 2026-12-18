@@ -17,13 +17,24 @@ type Props = {
   labelTarget: string;
   /** Ukuran file asli (byte) untuk meter dan "hemat X%"; tidak diisi untuk target per halaman PDF. */
   ukuranAsli?: number;
+  /** Label pilihan tanpa batas bila tidak lossy (tanpa slider kualitas). Bawaan "Ukuran asli". */
+  labelTanpaBatas?: string;
   onUbah: (o: { kualitas?: number; targetKb?: number | null }) => void;
 };
 
 const TARGET_AWAL = 200;
 
 /** Kualitas manual, atau target ukuran file (kualitas dicari otomatis). Dipakai opsi gambar dan PDF. */
-export default function KontrolUkuran({ kualitas, targetKb, lossy, nonaktif, labelTarget, ukuranAsli, onUbah }: Props) {
+export default function KontrolUkuran({
+  kualitas,
+  targetKb,
+  lossy,
+  nonaktif,
+  labelTarget,
+  ukuranAsli,
+  labelTanpaBatas = 'Ukuran asli',
+  onUbah,
+}: Props) {
   const id = useId();
   const pUkuranFile = usePanduan('ukuranFile');
   const rasio = targetKb !== null && ukuranAsli ? (targetKb * 1024) / ukuranAsli : undefined;
@@ -34,6 +45,31 @@ export default function KontrolUkuran({ kualitas, targetKb, lossy, nonaktif, lab
       <legend>
         <JudulPilihan panduan={pUkuranFile} />
       </legend>
+      {/* Dua cara yang saling meniadakan → radio (tuas), bukan centang: keduanya terlihat, pindah satu ketukan. */}
+      <div className="tuas" data-posisi={targetKb === null ? 'bebas' : 'target'}>
+        <span>
+          <input
+            type="radio"
+            id={`${id}-cara-target`}
+            name={`${id}-cara`}
+            checked={targetKb !== null}
+            onChange={() => onUbah({ targetKb: TARGET_AWAL })}
+          />
+          <label htmlFor={`${id}-cara-target`}>Batasi ukuran</label>
+        </span>
+        <span>
+          <input
+            type="radio"
+            id={`${id}-cara-bebas`}
+            name={`${id}-cara`}
+            checked={targetKb === null}
+            onChange={() => onUbah({ targetKb: null })}
+          />
+          <label htmlFor={`${id}-cara-bebas`}>{lossy ? 'Atur kualitas' : labelTanpaBatas}</label>
+        </span>
+        <span className="tuas-gagang" aria-hidden="true" />
+      </div>
+
       {lossy && targetKb === null && (
         <div className="baris-kenop">
           <label htmlFor={`${id}-kualitas`}>Kualitas</label>
@@ -51,16 +87,6 @@ export default function KontrolUkuran({ kualitas, targetKb, lossy, nonaktif, lab
           </output>
         </div>
       )}
-
-      <span className="saklar">
-        <input
-          type="checkbox"
-          id={`${id}-batasi`}
-          checked={targetKb !== null}
-          onChange={(e) => onUbah({ targetKb: e.currentTarget.checked ? TARGET_AWAL : null })}
-        />
-        <label htmlFor={`${id}-batasi`}>Batasi ukuran file</label>
-      </span>
 
       {targetKb !== null && (
         <>

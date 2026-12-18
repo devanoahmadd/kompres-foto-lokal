@@ -25,7 +25,7 @@ export const TEKS_BANTUAN: Record<KunciBantuan, EntriBantuan> = {
   ukuranFile: {
     judul: 'Ukuran file',
     kelompok: 'foto',
-    teks: 'Seberapa besar file hasilnya. Kalau ada geseran **Kualitas**, geser ke kiri supaya file lebih kecil; gambar sedikit kurang halus. Kalau ada aturan ukuran (misalnya "maks 200 KB" atau "maks 500 KB"), nyalakan **Batasi ukuran file** dan pilih angkanya.',
+    teks: 'Seberapa besar file hasilnya. Kalau ada geseran **Kualitas**, geser ke kiri supaya file lebih kecil; gambar sedikit kurang halus. Kalau ada aturan ukuran (misalnya "maks 200 KB" atau "maks 500 KB"), pilih **Batasi ukuran** lalu pilih angkanya; kualitas dicari otomatis. Mau mengatur sendiri? Pilih **Atur kualitas**.',
   },
   ubahUkuran: {
     judul: 'Ubah ukuran',

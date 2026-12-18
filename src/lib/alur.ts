@@ -68,7 +68,9 @@ export type AksiAlur =
 
 export function opsiAwal(jenis: 'jpg' | 'png' | 'pdf'): OpsiGambar {
   if (jenis === 'pdf') return { format: 'jpg', kualitas: 0.85, resize: { mode: 'persen', persen: 100 }, targetKb: null };
-  return { format: jenis, kualitas: 0.85, resize: { mode: 'persen', persen: 100 }, targetKb: null };
+  // Foto JPG: bawaan dibatasi 200 KB (kebutuhan paling umum: unggah formulir). PNG tidak punya kualitas,
+  // batas ukuran berarti dimensi diperkecil, jadi bawaannya ukuran asli.
+  return { format: jenis, kualitas: 0.85, resize: { mode: 'persen', persen: 100 }, targetKb: jenis === 'jpg' ? 200 : null };
 }
 
 export function alurReducer(state: StateAlur, aksi: AksiAlur): StateAlur {

@@ -29,7 +29,8 @@ describe('GabungOptions', () => {
   });
   it('tanpa batas ukuran: tidak ada pilihan cara kompres maupun slider kualitas', () => {
     const html = render();
-    expect(html).toContain('Batasi ukuran file');
+    expect(html).toMatch(/<input type="radio"[^>]*checked=""[^>]*\/><label[^>]*>Tanpa batas<\/label>/);
+    expect(html).toContain('>Batasi ukuran</label>');
     expect(html).not.toContain('Cara kompres');
     expect(html).not.toContain('Kualitas');
   });

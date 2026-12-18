@@ -18,7 +18,7 @@ async function alurKompres(page: Page, png: Buffer) {
   await expect(page.getByText('4000 × 3000').first()).toBeVisible();
 
   await page.getByText('JPG', { exact: true }).click();
-  await page.getByLabel('Kualitas').fill('70');
+  await page.getByRole('slider', { name: 'Kualitas' }).fill('70');
   await page.getByLabel('Skala').fill('50');
   await expect(page.getByText('2000 × 1500').first()).toBeVisible();
 

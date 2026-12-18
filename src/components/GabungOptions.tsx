@@ -140,6 +140,7 @@ export default function GabungOptions({ opsi, tata, adaFoto, jumlahFile, halaman
         lossy={false}
         nonaktif={nonaktif}
         labelTarget="Target maksimum file"
+        labelTanpaBatas="Tanpa batas"
         ukuranAsli={ukuranTotal}
         onUbah={onUbah}
       />

@@ -1039,7 +1039,8 @@
   transition: transform 380ms var(--ease-pegas);
 }
 
-.tuas[data-posisi='px'] .tuas-gagang {
+.tuas[data-posisi='px'] .tuas-gagang,
+.tuas[data-posisi='bebas'] .tuas-gagang {
   transform: translateX(100%);
 }
 
