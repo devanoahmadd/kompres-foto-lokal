@@ -146,6 +146,19 @@ test('tuas ukuran: isi baru masuk, jarum kenop berayun, bar meter menyala beruru
   // Interaksi tidak menunggu animasi: preset langsung bisa dipilih.
   await page.getByRole('radio', { name: '500 KB' }).check();
   await expect(page.getByRole('slider', { name: 'Target maksimum' })).toHaveAttribute('aria-valuetext', '500 KB');
+  // Setelah animasi muncul selesai, mengubah target tidak memutar ulang bar meter (bar mengikuti langsung).
+  await page.waitForFunction(() =>
+    (document.querySelector('.opsi')?.getAnimations({ subtree: true }) ?? []).every((a) => a.playState !== 'running'),
+  );
+  await page.getByRole('radio', { name: '100 KB' }).check();
+  await page.waitForFunction(() =>
+    (document.querySelector('.opsi')?.getAnimations({ subtree: true }) ?? []).every((a) => a.playState !== 'running'),
+  );
+  const nyalaSebelum = await page.locator('.meter-bar.nyala').count();
+  await page.getByRole('radio', { name: '200 KB' }).check();
+  // Ada bar yang baru menyala (file asli > 200 KB), tetapi tidak ada animasi bar berurutan yang diputar ulang.
+  expect(await page.locator('.meter-bar.nyala').count()).toBeGreaterThan(nyalaSebelum);
+  expect(await animasiOpsi(page)).not.toContain('bar-nyala');
 });
 
 test.describe('tuas ukuran + prefers-reduced-motion', () => {

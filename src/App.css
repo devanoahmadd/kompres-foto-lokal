@@ -967,10 +967,12 @@
   from { opacity: 0; }
 }
 
-/* Pindah ke "Batasi ukuran": angka berkedip (kedip bawaan layar), lalu bar meter menyala berurutan dari kiri. */
-.blok-target.isi-masuk .meter-bar.nyala {
+/* Pindah ke "Batasi ukuran": angka berkedip (kedip bawaan layar), lalu bar meter menyala berurutan dari kiri.
+   Dipasang di SEMUA bar (bukan hanya .nyala): bar yang baru menyala karena target diubah tidak mendapat
+   animation-name baru, jadi animasi tidak diputar ulang dan meter tetap mengikuti langsung. */
+.blok-target.isi-masuk .meter-bar {
   animation: bar-nyala var(--d-pilih) ease-out backwards;
-  animation-delay: calc(200ms + var(--i) * 30ms);
+  animation-delay: calc(var(--d-pilih) + var(--i) * 30ms);
 }
 
 @keyframes bar-nyala {
@@ -991,7 +993,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .isi-masuk,
-  .blok-target.isi-masuk .meter-bar.nyala,
+  .blok-target.isi-masuk .meter-bar,
   .blok-target.isi-masuk .kenop-putar {
     animation: none;
   }
