@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 type Props = {
   angka: string;
   satuan: string;
@@ -27,7 +29,8 @@ export default function LayarDigital({ angka, satuan, meter, catatan }: Props) {
         {meter !== undefined && (
           <div className="meter" aria-hidden="true">
             {Array.from({ length: JUMLAH_BAR }, (_, i) => (
-              <span key={i} className={i < nyala ? 'meter-bar nyala' : 'meter-bar'} />
+              // --i: urutan bar untuk animasi nyala berurutan dari kiri (lihat .blok-target.isi-masuk di App.css).
+              <span key={i} className={i < nyala ? 'meter-bar nyala' : 'meter-bar'} style={{ '--i': i } as CSSProperties} />
             ))}
           </div>
         )}

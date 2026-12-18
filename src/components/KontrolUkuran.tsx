@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { formatBytes } from '../lib/formatBytes';
 import { PRESET_KB } from '../lib/kenop';
 import Kenop from './Kenop';
@@ -37,6 +37,9 @@ export default function KontrolUkuran({
 }: Props) {
   const id = useId();
   const pUkuranFile = usePanduan('ukuranFile');
+  // Animasi ganti isi hanya setelah tuas dipindah pengguna; saat file baru dimuat panel sudah punya animasi "naik".
+  const [ganti, setGanti] = useState(false);
+  const masuk = ganti ? ' isi-masuk' : '';
   const rasio = targetKb !== null && ukuranAsli ? (targetKb * 1024) / ukuranAsli : undefined;
   const [angka = '', satuan = ''] = targetKb === null ? [] : formatBytes(targetKb * 1024).split(' ');
   return (
@@ -53,7 +56,10 @@ export default function KontrolUkuran({
             id={`${id}-cara-target`}
             name={`${id}-cara`}
             checked={targetKb !== null}
-            onChange={() => onUbah({ targetKb: TARGET_AWAL })}
+            onChange={() => {
+              setGanti(true);
+              onUbah({ targetKb: TARGET_AWAL });
+            }}
           />
           <label htmlFor={`${id}-cara-target`}>Batasi ukuran</label>
         </span>
@@ -63,7 +69,10 @@ export default function KontrolUkuran({
             id={`${id}-cara-bebas`}
             name={`${id}-cara`}
             checked={targetKb === null}
-            onChange={() => onUbah({ targetKb: null })}
+            onChange={() => {
+              setGanti(true);
+              onUbah({ targetKb: null });
+            }}
           />
           <label htmlFor={`${id}-cara-bebas`}>{lossy ? 'Atur kualitas' : labelTanpaBatas}</label>
         </span>
@@ -71,7 +80,7 @@ export default function KontrolUkuran({
       </div>
 
       {lossy && targetKb === null && (
-        <div className="baris-kenop">
+        <div className={`baris-kenop${masuk}`}>
           <label htmlFor={`${id}-kualitas`}>Kualitas</label>
           <input
             type="range"
@@ -89,7 +98,7 @@ export default function KontrolUkuran({
       )}
 
       {targetKb !== null && (
-        <>
+        <div className={`blok-target${masuk}`}>
           <LayarDigital
             angka={angka}
             satuan={satuan}
@@ -119,7 +128,7 @@ export default function KontrolUkuran({
           <p className="redup" id={`${id}-bantu`}>
             Tingkat kompresi dicari otomatis. Hasil selalu di bawah target.
           </p>
-        </>
+        </div>
       )}
     </fieldset>
     <PelatBantuan panduan={pUkuranFile} />

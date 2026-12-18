@@ -50,6 +50,13 @@ describe('ImageOptions: target ukuran', () => {
     expect(html).toContain('Kualitas');
   });
 
+  it('animasi ganti isi hanya setelah tuas dipindah: render pertama (file baru dimuat) tanpa kelas isi-masuk', () => {
+    // Panel opsi sudah punya animasi "naik" saat file dimuat; animasi ganti isi tidak boleh dobel.
+    expect(render({ targetKb: 200 })).not.toContain('isi-masuk');
+    expect(render({ targetKb: null })).not.toContain('isi-masuk');
+    expect(render({ targetKb: 200 })).toContain('class="blok-target"');
+  });
+
   it('target aktif: tuas di posisi "Batasi ukuran"', () => {
     const html = render({ targetKb: 200 });
     expect(html).toMatch(/<div class="tuas" data-posisi="target">/);

@@ -20,4 +20,9 @@ describe('LayarDigital', () => {
     expect(html.match(/class="meter-bar"/g)).toHaveLength(7);
     expect(html).toContain('hemat 70%');
   });
+
+  it('setiap bar meter membawa urutannya (--i) untuk nyala berurutan dari kiri', () => {
+    const html = renderToString(<LayarDigital angka="200" satuan="KB" meter={0.3} />);
+    for (let i = 0; i < 10; i++) expect(html).toContain(`style="--i:${i}"`);
+  });
 });

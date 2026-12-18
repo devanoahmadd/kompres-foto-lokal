@@ -115,3 +115,49 @@ test('bawaan ukuran file: JPG langsung "Batasi ukuran" 200 KB; tuas pindah ke "A
   await expect(page.getByRole('radio', { name: 'Ukuran asli' })).toBeChecked();
   await expect(page.getByText('Pilih target:')).toHaveCount(0);
 });
+
+/** Nama animasi CSS yang sedang/baru berjalan di dalam panel opsi. */
+const animasiOpsi = (page: Page) =>
+  page.evaluate(() =>
+    (document.querySelector('.opsi')?.getAnimations({ subtree: true }) ?? [])
+      .filter((a) => a.playState === 'running')
+      .map((a) => (a as CSSAnimation).animationName ?? '?'),
+  );
+
+test('tuas ukuran: isi baru masuk, jarum kenop berayun, bar meter menyala berurutan — hanya saat tuas dipindah', async ({ page }) => {
+  await page.goto('/');
+  const jpg = await buatGambarNoise(page, 800, 600, 'image/jpeg', 0.9);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: jpg });
+  await expect(page.getByRole('radio', { name: 'Batasi ukuran' })).toBeChecked();
+  // File baru dimuat: hanya animasi "naik" panel, tanpa animasi ganti isi.
+  expect(await page.locator('.isi-masuk').count()).toBe(0);
+  await page.waitForFunction(() =>
+    (document.querySelector('.opsi')?.getAnimations({ subtree: true }) ?? []).every((a) => a.playState !== 'running'),
+  );
+
+  await page.getByText('Atur kualitas', { exact: true }).click();
+  await expect(page.locator('.baris-kenop.isi-masuk')).toBeVisible();
+  expect(await animasiOpsi(page)).toContain('pudar-masuk');
+
+  await page.getByText('Batasi ukuran', { exact: true }).click();
+  await expect(page.locator('.blok-target.isi-masuk')).toBeVisible();
+  const nama = await animasiOpsi(page);
+  expect(nama).toEqual(expect.arrayContaining(['isi-masuk', 'ayun-kenop', 'bar-nyala']));
+  // Interaksi tidak menunggu animasi: preset langsung bisa dipilih.
+  await page.getByRole('radio', { name: '500 KB' }).check();
+  await expect(page.getByRole('slider', { name: 'Target maksimum' })).toHaveAttribute('aria-valuetext', '500 KB');
+});
+
+test.describe('tuas ukuran + prefers-reduced-motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('pindah tuas tanpa animasi berjalan', async ({ page }) => {
+    await page.goto('/');
+    const jpg = await buatGambarNoise(page, 800, 600, 'image/jpeg', 0.9);
+    await page.locator('input[type="file"]').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: jpg });
+    await page.getByText('Atur kualitas', { exact: true }).click();
+    expect(await animasiOpsi(page)).toEqual([]);
+    await page.getByText('Batasi ukuran', { exact: true }).click();
+    expect(await animasiOpsi(page)).toEqual([]);
+  });
+});

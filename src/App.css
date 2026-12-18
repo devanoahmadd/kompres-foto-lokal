@@ -939,6 +939,64 @@
   border: 1.5px solid var(--tinta);
 }
 
+/* Blok target (layar angka, tombol, kenop): susunan sama dengan isi fieldset. */
+.blok-target {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Ganti isi lewat tuas (bukan saat file dimuat: panel sudah "naik"). Hanya opacity/transform, tidak menahan klik. */
+.isi-masuk {
+  animation: isi-masuk var(--d-drop) var(--ease-masuk) backwards;
+}
+
+@keyframes isi-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Slider kualitas: cukup memudar masuk. */
+.baris-kenop.isi-masuk {
+  animation-name: pudar-masuk;
+}
+
+@keyframes pudar-masuk {
+  from { opacity: 0; }
+}
+
+/* Pindah ke "Batasi ukuran": angka berkedip (kedip bawaan layar), lalu bar meter menyala berurutan dari kiri. */
+.blok-target.isi-masuk .meter-bar.nyala {
+  animation: bar-nyala var(--d-pilih) ease-out backwards;
+  animation-delay: calc(200ms + var(--i) * 30ms);
+}
+
+@keyframes bar-nyala {
+  from {
+    opacity: 0.15;
+    box-shadow: none;
+  }
+}
+
+/* Jarum kenop berayun dari posisi nol ke nilai dengan pantulan kecil, hanya saat blok target muncul. */
+.blok-target.isi-masuk .kenop-putar {
+  animation: ayun-kenop var(--d-panel) var(--ease-pegas) backwards;
+}
+
+@keyframes ayun-kenop {
+  from { transform: rotate(-135deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isi-masuk,
+  .blok-target.isi-masuk .meter-bar.nyala,
+  .blok-target.isi-masuk .kenop-putar {
+    animation: none;
+  }
+}
+
 /* Judul kecil di atas grup tombol target dan kenop. */
 .opsi p.judul-kecil {
   margin: 4px 0 -4px;
