@@ -38,6 +38,47 @@ describe('opsiAwal', () => {
     expect(opsiAwal('jpg').targetKb).toBe(200);
     expect(opsiAwal('png').targetKb).toBeNull();
   });
+
+  it('JPG yang sudah ≤ 200 KB: bawaan "Atur kualitas" (target tidak boleh membuat file lebih besar dari asli)', () => {
+    expect(opsiAwal('jpg', 90 * 1024).targetKb).toBeNull();
+    expect(opsiAwal('jpg', 200 * 1024).targetKb).toBeNull();
+    expect(opsiAwal('jpg', 200 * 1024 + 1).targetKb).toBe(200);
+    expect(opsiAwal('png', 5_000_000).targetKb).toBeNull();
+  });
+
+  it('muat JPG kecil → tanpa target; muat JPG besar → target 200 KB', () => {
+    const kecil = alurReducer(kosong, { type: 'muat', info: { ...info(), ukuran: 80 * 1024 } });
+    const besar = alurReducer(kosong, { type: 'muat', info: { ...info(), ukuran: 4_000_000 } });
+    if (kecil.tahap === 'kosong' || besar.tahap === 'kosong') throw new Error('tidak terduga');
+    expect(kecil.opsi.targetKb).toBeNull();
+    expect(besar.opsi.targetKb).toBe(200);
+  });
+
+  it('ganti format ke PNG → target dilepas (PNG bawaan ukuran asli); format lain tidak mengubah target', () => {
+    const png = alurReducer(dimuat, { type: 'ubahOpsi', opsi: { format: 'png' } });
+    if (png.tahap === 'kosong') throw new Error('tidak terduga');
+    expect(png.opsi.targetKb).toBeNull();
+    const webp = alurReducer(dimuat, { type: 'ubahOpsi', opsi: { format: 'webp' } });
+    if (webp.tahap === 'kosong') throw new Error('tidak terduga');
+    expect(webp.opsi.targetKb).toBe(200);
+    // Target dipilih sendiri saat sudah PNG tetap dipertahankan.
+    const pngTarget = alurReducer(png, { type: 'ubahOpsi', opsi: { targetKb: 500 } });
+    const ulang = alurReducer(pngTarget, { type: 'ubahOpsi', opsi: { format: 'png' } });
+    if (ulang.tahap === 'kosong') throw new Error('tidak terduga');
+    expect(ulang.opsi.targetKb).toBe(500);
+  });
+
+  it('lewat PNG lalu kembali ke format lossy (misal panah JPG→PNG→WebP) → target semula kembali', () => {
+    const png = alurReducer(dimuat, { type: 'ubahOpsi', opsi: { format: 'png' } });
+    const webp = alurReducer(png, { type: 'ubahOpsi', opsi: { format: 'webp' } });
+    if (webp.tahap === 'kosong') throw new Error('tidak terduga');
+    expect(webp.opsi.targetKb).toBe(200);
+    // Pengguna memilih sendiri "Ukuran asli"/"Atur kualitas" saat PNG → pilihannya dihormati.
+    const pngBebas = alurReducer(png, { type: 'ubahOpsi', opsi: { targetKb: null } });
+    const jpg = alurReducer(pngBebas, { type: 'ubahOpsi', opsi: { format: 'jpg' } });
+    if (jpg.tahap === 'kosong') throw new Error('tidak terduga');
+    expect(jpg.opsi.targetKb).toBeNull();
+  });
 });
 
 describe('alurReducer', () => {
