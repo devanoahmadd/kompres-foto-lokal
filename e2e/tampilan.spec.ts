@@ -189,6 +189,22 @@ test.describe('ponsel 375 px', () => {
     expect(await lebarLebih()).toBe(0);
   });
 
+  test('Proses menggulir ke area hasil', async ({ page }) => {
+    await page.goto('/');
+    const png = await buatGambarUji(page, 800, 600);
+    await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
+    const proses = page.getByRole('button', { name: 'Proses' });
+    await proses.scrollIntoViewIfNeeded();
+    const kerja = page.getByRole('region', { name: 'Area kerja' });
+    await expect(kerja).not.toBeInViewport({ ratio: 0.5 });
+    await proses.click();
+    await expect(kerja).toBeInViewport();
+    // Awal area kerja (judul file, preview) yang tampil, bukan hanya ekornya.
+    await expect.poll(async () => (await kerja.boundingBox())?.y ?? -1e9).toBeGreaterThanOrEqual(-1);
+    await expect(kerja).toBeFocused();
+    await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
+  });
+
   test('tombol target 3 + 2 per baris, tinggi ≥ 44 px', async ({ page }) => {
     await page.goto('/');
     const png = await buatGambarUji(page, 800, 600);
@@ -258,4 +274,19 @@ test('kenop: sorotan pembaca layar seukuran kenop, bukan titik 1 px', async ({ p
   expect(slider && kenop).toBeTruthy();
   expect(slider!.width).toBeGreaterThanOrEqual(kenop!.width * 0.9);
   expect(slider!.height).toBeGreaterThanOrEqual(kenop!.height * 0.9);
+});
+
+test('laptop: Proses tidak menggulir halaman', async ({ page }) => {
+  await page.goto('/');
+  const png = await buatGambarUji(page, 800, 600);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
+  await page.getByText('Batasi ukuran file').click();
+  // Halaman sudah digulir (tombol Proses di layar, area kerja sebagian di atas layar).
+  const proses = page.getByRole('button', { name: 'Proses' });
+  await proses.scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const yAwal = await page.evaluate(() => window.scrollY);
+  await proses.click();
+  await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(yAwal);
 });

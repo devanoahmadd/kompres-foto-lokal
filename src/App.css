@@ -231,6 +231,35 @@
   font-size: 17px;
 }
 
+/* Sedang memproses: tuts Proses tetap tenggelam dengan LED oranye menyala (bukan abu-abu mati). */
+.tombol-proses.menyala:disabled {
+  gap: 10px;
+  transform: translateY(3px);
+  background: var(--sinyal);
+  color: var(--tinta);
+  box-shadow: none;
+  cursor: progress;
+}
+
+.tombol-proses.menyala::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sinyal);
+  box-shadow: 0 0 0 2px var(--tinta), 0 0 10px 2px var(--sinyal);
+}
+
+/* Fokus dipindah ke area kerja setelah gulir: tanpa cincin untuk klik/sentuh, tetap ada untuk keyboard. */
+.panel-layar:focus {
+  outline: none;
+}
+
+.panel-layar:focus-visible {
+  outline: 2px solid var(--sinyal);
+  outline-offset: 3px;
+}
+
 .status {
   margin: 0;
   min-height: 1.5em;

@@ -20,6 +20,7 @@ import { alurGabungReducer, gabungPeringatan, teksStatusGabung, totalHalaman } f
 import type { KunciBantuan } from './lib/bantuan';
 import { bacaInfo } from './lib/bacaInfo';
 import { formatBytes } from './lib/formatBytes';
+import { gulirKe, tataBertumpuk } from './lib/gulir';
 import { BATAS_FILE_GABUNG, periksaBatasGabung, type ItemGabung } from './lib/gabung';
 import { pesanTeksDiAtas } from './lib/kompresPdf';
 import { lebarPilihan, namaGambar } from './lib/namaHasil';
@@ -66,6 +67,12 @@ export default function App() {
     : state.tahap === 'dimuat' || state.tahap === 'selesai' || state.tahap === 'galat';
   const sibuk = state.tahap === 'memproses' || gabung.tahap === 'memproses';
   const ukuranGabung = modeGabung ? gabung.item.reduce((n, x) => n + x.ukuran, 0) : 0;
+  const refLayar = useRef<HTMLElement>(null);
+
+  /** HP: area hasil ada di atas panel opsi; saat Proses ditekan, bawa ke sana bila belum terlihat. Laptop: diam. */
+  const keHasil = () => {
+    if (refLayar.current && tataBertumpuk()) gulirKe(refLayar.current, { hanyaBilaTakTerlihat: true });
+  };
 
   const onFile = async (file: File) => {
     setMembaca(true);
@@ -150,6 +157,7 @@ export default function App() {
   /** ubah: opsi yang baru saja di-dispatch (state di closure ini belum memuatnya). */
   const onProsesGabung = async (ubah: Partial<OpsiPdf> = {}) => {
     if (gabung.tahap === 'kosong' || gabung.tahap === 'memproses' || gabung.item.length < 2) return;
+    keHasil();
     const id = ++idTerakhir.current;
     const opsi = { ...gabung.opsi, ...ubah };
     dispatchGabung({ type: 'proses', id });
@@ -186,6 +194,7 @@ export default function App() {
   /** ubahPdf: opsi PDF yang baru saja di-dispatch (state di closure ini belum memuatnya). */
   const onProses = async (ubahPdf: Partial<OpsiPdf> = {}) => {
     if (state.tahap !== 'dimuat' && state.tahap !== 'selesai' && state.tahap !== 'galat') return;
+    keHasil();
     const id = ++idTerakhir.current;
     const { info: f, opsi } = state;
     const opsiPdf = { ...state.opsiPdf, ...ubahPdf };
@@ -286,7 +295,7 @@ export default function App() {
           </button>
         </header>
         <AreaKerja>
-          <section className={`panel-layar${sibuk ? ' sibuk' : ''}`} aria-label="Area kerja">
+          <section ref={refLayar} tabIndex={-1} className={`panel-layar${sibuk ? ' sibuk' : ''}`} aria-label="Area kerja">
             {gabung.tahap !== 'kosong' ? (
               <>
                 <KepalaFile
@@ -431,7 +440,7 @@ export default function App() {
                 />
               )
             )}
-            <button type="button" className="tombol tombol-utama tombol-proses" disabled={!bisaProses} onClick={() => (modeGabung ? onProsesGabung() : onProses())}>
+            <button type="button" className={`tombol tombol-utama tombol-proses${sibuk ? ' menyala' : ''}`} disabled={!bisaProses} onClick={() => (modeGabung ? onProsesGabung() : onProses())}>
               Proses
             </button>
             <p className="status" aria-live="polite">
