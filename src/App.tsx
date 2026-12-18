@@ -68,6 +68,12 @@ export default function App() {
   const sibuk = state.tahap === 'memproses' || gabung.tahap === 'memproses';
   const ukuranGabung = modeGabung ? gabung.item.reduce((n, x) => n + x.ukuran, 0) : 0;
   const refLayar = useRef<HTMLElement>(null);
+  const refOpsi = useRef<HTMLElement>(null);
+  const keOpsi = () => {
+    if (refOpsi.current) gulirKe(refOpsi.current);
+  };
+  // Kilat bingkai sekali per hasil baru; tidak untuk hasil berperingatan.
+  const tuntas = hasil !== null && unduhUrl !== null && !hasil.peringatan;
 
   /** HP: area hasil ada di atas panel opsi; saat Proses ditekan, bawa ke sana bila belum terlihat. Laptop: diam. */
   const keHasil = () => {
@@ -296,6 +302,7 @@ export default function App() {
         </header>
         <AreaKerja>
           <section ref={refLayar} tabIndex={-1} className={`panel-layar${sibuk ? ' sibuk' : ''}`} aria-label="Area kerja">
+            {tuntas && <span className="kilat-bingkai" key={unduhUrl} aria-hidden="true" />}
             {gabung.tahap !== 'kosong' ? (
               <>
                 <KepalaFile
@@ -331,6 +338,7 @@ export default function App() {
                   hasil={hasil}
                   url={unduhUrl}
                   onReset={onReset}
+                  onUbahPilihan={keOpsi}
                   onCobaPasti={() => {
                     dispatchGabung({ type: 'ubahOpsi', opsi: { modeKompres: 'raster' } });
                     void onProsesGabung({ modeKompres: 'raster' });
@@ -387,6 +395,7 @@ export default function App() {
                   hasil={hasil}
                   url={unduhUrl}
                   onReset={onReset}
+                  onUbahPilihan={keOpsi}
                   onCobaPasti={() => {
                     // Bertanya dulu (keputusan pengguna): pindah mode hanya lewat tombol ini, tidak otomatis.
                     dispatch({ type: 'ubahOpsiPdf', opsi: { modeKompres: 'raster' } });
@@ -397,7 +406,7 @@ export default function App() {
             )}
           </section>
 
-          <aside className="panel-kertas" aria-label="Opsi">
+          <aside ref={refOpsi} tabIndex={-1} className="panel-kertas" aria-label="Opsi">
             {gabung.tahap !== 'kosong' ? (
               <GabungOptions
                 opsi={gabung.opsi}

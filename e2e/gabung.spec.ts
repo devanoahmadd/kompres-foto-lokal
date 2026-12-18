@@ -285,3 +285,25 @@ test('Dokumen hitam-putih: scan gelap 2 halaman → di bawah 100 KB dan lebih ke
   expect(judulBookmark(pdf)).toEqual(['ijazah', 'transkrip']);
   expect(pdf.context.enumerateIndirectObjects().some(([, o]) => o instanceof PDFRawStream && o.dict.lookup(PDFName.of('BitsPerComponent'))?.toString() === '1')).toBe(true);
 });
+
+test.describe('HP 375 px', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('HP 375 px: Gabung menggulir ke hasil dan menampilkan ✓ Selesai', async ({ page }) => {
+    await page.goto('/');
+    const jpg = await buatGambarNoise(page, 400, 300, 'image/jpeg', 0.8);
+    const png = await buatGambarNoise(page, 200, 100, 'image/png');
+    await page.locator('input[type="file"]').setInputFiles([
+      { name: 'foto.jpg', mimeType: 'image/jpeg', buffer: jpg },
+      { name: 'gambar.png', mimeType: 'image/png', buffer: png },
+    ]);
+    await expect(page.getByRole('heading', { name: 'Opsi gabung' })).toBeVisible({ timeout: 30_000 });
+    const proses = page.getByRole('button', { name: 'Proses' });
+    await proses.scrollIntoViewIfNeeded();
+    const kerja = page.getByRole('region', { name: 'Area kerja' });
+    await proses.click();
+    await expect.poll(async () => (await kerja.boundingBox())?.y ?? -1e9).toBeGreaterThanOrEqual(-1);
+    await expect(kerja).toBeFocused();
+    await expect(page.getByText('✓ Selesai')).toBeVisible({ timeout: 60_000 });
+  });
+});

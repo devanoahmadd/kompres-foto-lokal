@@ -205,6 +205,19 @@ test.describe('ponsel 375 px', () => {
     await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
   });
 
+  test('selesai: "✓ Selesai", lalu "Ubah pilihan ↓" kembali ke opsi', async ({ page }) => {
+    await page.goto('/');
+    const png = await buatGambarUji(page, 800, 600);
+    await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
+    await page.getByRole('button', { name: 'Proses' }).click();
+    await expect(page.getByText('✓ Selesai')).toBeVisible({ timeout: 60_000 });
+    const ubah = page.getByRole('button', { name: 'Ubah pilihan ↓' });
+    await expect(ubah).toBeVisible();
+    await ubah.click();
+    await expect(page.getByRole('complementary', { name: 'Opsi' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Proses' })).toBeInViewport();
+  });
+
   test('tombol target 3 + 2 per baris, tinggi ≥ 44 px', async ({ page }) => {
     await page.goto('/');
     const png = await buatGambarUji(page, 800, 600);
@@ -274,6 +287,15 @@ test('kenop: sorotan pembaca layar seukuran kenop, bukan titik 1 px', async ({ p
   expect(slider && kenop).toBeTruthy();
   expect(slider!.width).toBeGreaterThanOrEqual(kenop!.width * 0.9);
   expect(slider!.height).toBeGreaterThanOrEqual(kenop!.height * 0.9);
+});
+
+test('laptop: "✓ Selesai" tampil, "Ubah pilihan ↓" tersembunyi', async ({ page }) => {
+  await page.goto('/');
+  const png = await buatGambarUji(page, 800, 600);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
+  await page.getByRole('button', { name: 'Proses' }).click();
+  await expect(page.getByText('✓ Selesai')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'Ubah pilihan ↓' })).toBeHidden();
 });
 
 test('laptop: Proses tidak menggulir halaman', async ({ page }) => {
