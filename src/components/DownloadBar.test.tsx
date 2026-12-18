@@ -19,14 +19,14 @@ describe('DownloadBar', () => {
   it('tanpa peringatan: unduh dan mulai lagi saja', () => {
     const html = renderToString(<DownloadBar hasil={hasil} url="blob:x" onReset={() => {}} onCobaPasti={() => {}} />);
     expect(html).toContain('>Unduh<');
-    expect(html).not.toContain('Pasti di bawah target');
+    expect(html).not.toContain('Utamakan ukuran');
   });
 
   it('target tak tercapai: peringatan + tombol coba mode pasti; hasil tetap bisa diunduh', () => {
-    const peringatan = 'Hasil 300 KB, masih di atas 100 KB. Teks tetap bisa dipilih.';
+    const peringatan = 'Hasil 300 KB, masih di atas 100 KB. Tulisan tetap tajam dan bisa disalin.';
     const html = renderToString(<DownloadBar hasil={{ ...hasil, peringatan }} url="blob:x" onReset={() => {}} onCobaPasti={() => {}} />);
     expect(html).toContain(peringatan);
-    expect(html).toContain('Coba dengan &quot;Pasti di bawah target&quot;');
+    expect(html).toContain('Coba dengan &quot;Utamakan ukuran&quot;');
     expect(html).toContain('>Unduh<');
   });
 });
@@ -39,12 +39,12 @@ describe('DownloadBar: tanda selesai dan Ubah pilihan', () => {
   });
 
   it('dengan peringatan: tanpa "✓ Selesai" dan tanpa nyala, peringatan tetap', () => {
-    const peringatan = 'Hasil 300 KB, masih di atas 100 KB. Teks tetap bisa dipilih.';
+    const peringatan = 'Hasil 300 KB, masih di atas 100 KB. Tulisan tetap tajam dan bisa disalin.';
     const html = renderToString(<DownloadBar hasil={{ ...hasil, peringatan }} url="blob:x" onReset={() => {}} onCobaPasti={() => {}} />);
     expect(html).not.toContain('✓ Selesai');
     expect(html).not.toContain('menyala-sekali');
     expect(html).toContain(peringatan);
-    expect(html).toContain('Coba dengan &quot;Pasti di bawah target&quot;');
+    expect(html).toContain('Coba dengan &quot;Utamakan ukuran&quot;');
   });
 
   it('belum ada hasil: tanpa "✓ Selesai" dan tanpa Ubah pilihan', () => {

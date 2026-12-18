@@ -92,7 +92,7 @@ describe('teksStatusGabung', () => {
     expect(teksStatusGabung(r(p, { type: 'halaman', id: 1, ke: 0, total: 4, satuan: 'halaman' }))).toBe('Mengompres hasil gabungan…');
     expect(teksStatusGabung(r(p, { type: 'halaman', id: 1, ke: 3, total: 4, satuan: 'halaman' }))).toBe('Mengompres halaman 3 dari 4…');
     expect(teksStatusGabung(r(p, { type: 'selesai', id: 1, hasil }))).toBe('Selesai: 3 file → gabungan.pdf (300 KB)');
-    const peringatan = 'Hasil 300 KB, masih di atas 100 KB. Teks tetap bisa dipilih.';
+    const peringatan = 'Hasil 300 KB, masih di atas 100 KB. Tulisan tetap tajam dan bisa disalin.';
     expect(teksStatusGabung(r(p, { type: 'selesai', id: 1, hasil: { ...hasil, peringatan } }))).toBe(
       `Selesai: 3 file → gabungan.pdf (300 KB). ${peringatan}`,
     );

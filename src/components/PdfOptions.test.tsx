@@ -65,11 +65,13 @@ describe('PdfOptions: kompres PDF', () => {
     expect(pdf()).toContain('3 halaman → 1 PDF lebih kecil');
   });
 
-  it('dua cara kompres sebagai tombol fisik berpenjelas; "Teks tetap bisa dipilih" terpilih awal', () => {
+  it('dua cara kompres sebagai radio titik LED berpenjelas; "Utamakan kualitas" terpilih awal', () => {
     const html = pdf();
+    expect(html).toMatch(/<div class="tuas"><span><input[^>]*value="teks"/);
+    expect(html).toContain('Tulisan tetap tajam dan bisa disalin.');
     expect(html).toContain('>Cara kompres</span>');
-    expect(html).toContain('>Teks tetap bisa dipilih<');
-    expect(html).toContain('>Pasti di bawah target<');
+    expect(html).toContain('>Utamakan kualitas<');
+    expect(html).toContain('>Utamakan ukuran<');
     expect(html).toMatch(/<input[^>]*checked=""[^>]*value="teks"/);
     const id = /<fieldset[^>]*aria-describedby="([^"]+)"[^>]*>\s*<legend><span[^>]*>Cara kompres/.exec(html)?.[1];
     expect(id).toBeDefined();

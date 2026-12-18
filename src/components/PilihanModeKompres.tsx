@@ -13,8 +13,8 @@ type Props = {
 };
 
 const MODE: ReadonlyArray<[ModeKompres, string, string]> = [
-  ["teks", "Teks tetap bisa dipilih", "Hanya gambar di dalam PDF yang dikecilkan. Cocok untuk CV atau dokumen digital; target belum tentu tercapai."],
-  ["raster", "Pasti di bawah target", "Setiap halaman dijadikan gambar. Cocok untuk scan KTP, ijazah, atau formulir; teks tidak bisa dipilih lagi."],
+  ["teks", "Utamakan kualitas", "Tulisan tetap tajam dan bisa disalin. Cocok untuk CV atau dokumen digital. Ukurannya belum tentu di bawah target."],
+  ["raster", "Utamakan ukuran", "Setiap halaman dijadikan gambar, jadi hasilnya pasti di bawah target. Cocok untuk scan KTP, ijazah, atau formulir. Tulisan tidak bisa disalin lagi."],
 ];
 
 const WARNA: ReadonlyArray<[WarnaKompres, string]> = [
@@ -37,7 +37,7 @@ export default function PilihanModeKompres({ opsi, nonaktif, onUbah }: Props) {
       <legend>
         <JudulPilihan panduan={pCaraKompres} />
       </legend>
-      <div className="pilihan-fisik pilihan-mode">
+      <div className="tuas">
         {MODE.map(([nilai, label]) => (
           <span key={nilai}>
             <input

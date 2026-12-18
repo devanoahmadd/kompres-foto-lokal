@@ -23,7 +23,7 @@ describe('kompresPdf: logika murni', () => {
     );
     expect(pesanTakTerbaca(100 * 1024, 'abu')).toContain('atau pakai Dokumen hitam-putih.');
     expect(pesanTakTerbaca(100 * 1024, 'dokumen')).toBe('Tidak bisa di bawah 100 KB tanpa jadi tidak terbaca. Coba kurangi jumlah halaman atau naikkan target.');
-    expect(pesanTeksDiAtas(340 * 1024, 100 * 1024)).toBe('Hasil 340 KB, masih di atas 100 KB. Teks tetap bisa dipilih.');
+    expect(pesanTeksDiAtas(340 * 1024, 100 * 1024)).toBe('Hasil 340 KB, masih di atas 100 KB. Tulisan tetap tajam dan bisa disalin.');
   });
 
   it('tangga DPI dokumen hitam-putih: 200 → 100; 1 bit butuh piksel lebih banyak agar huruf tidak pecah', () => {

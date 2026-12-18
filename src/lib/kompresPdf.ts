@@ -33,5 +33,5 @@ export function pesanTakTerbaca(targetByte: number, warna: WarnaKompres = 'warna
 }
 
 export function pesanTeksDiAtas(ukuran: number, targetByte: number): string {
-  return `Hasil ${formatBytes(ukuran)}, masih di atas ${formatBytes(targetByte)}. Teks tetap bisa dipilih.`;
+  return `Hasil ${formatBytes(ukuran)}, masih di atas ${formatBytes(targetByte)}. Tulisan tetap tajam dan bisa disalin.`;
 }

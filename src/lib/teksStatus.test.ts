@@ -71,7 +71,7 @@ describe('teksStatus: kompres PDF', () => {
     expect(teksStatus(selesai(hasilPdf), null)).toBe('Selesai: 2 MB → 300 KB (scan-kompres.pdf)');
   });
   it('target tak tercapai: peringatan ikut dibacakan', () => {
-    const peringatan = 'Hasil 300 KB, masih di atas 100 KB. Teks tetap bisa dipilih.';
+    const peringatan = 'Hasil 300 KB, masih di atas 100 KB. Tulisan tetap tajam dan bisa disalin.';
     expect(teksStatus(selesai({ ...hasilPdf, peringatan }), null)).toBe(`Selesai: 2 MB → 300 KB (scan-kompres.pdf). ${peringatan}`);
   });
 });

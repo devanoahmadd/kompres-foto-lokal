@@ -51,6 +51,12 @@ describe('TEKS_BANTUAN', () => {
     expect(TEKS_BANTUAN.dpi.teks).toContain('Pilih **300** kalau mau dicetak');
   });
 
+  it('cara kompres memakai label baru "Utamakan kualitas" / "Utamakan ukuran"', () => {
+    expect(TEKS_BANTUAN.caraKompres.teks).toContain('**Utamakan kualitas**');
+    expect(TEKS_BANTUAN.caraKompres.teks).toContain('**Utamakan ukuran**');
+    expect(TEKS_BANTUAN.caraKompres.teks).not.toContain('Teks tetap bisa dipilih');
+  });
+
   it('ukuran file mencakup kualitas dan batas ukuran', () => {
     expect(TEKS_BANTUAN.ukuranFile.teks).toContain('**Kualitas**');
     expect(TEKS_BANTUAN.ukuranFile.teks).toContain('**Batasi ukuran**');

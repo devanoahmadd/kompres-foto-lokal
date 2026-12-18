@@ -41,9 +41,9 @@ export const PESAN_RUSAK = 'PDF rusak atau tidak bisa dibaca';
  * pdf.js membacanya, tetapi isinya tidak bisa disusun ulang; menjadikannya gambar per halaman tetap bisa.
  */
 export const PESAN_PROTEKSI_GAMBAR =
-  'PDF ini diproteksi pembuatnya, jadi gambarnya tidak bisa diganti. Pakai cara kompres "Pasti di bawah target".';
+  'PDF ini diproteksi pembuatnya, jadi gambarnya tidak bisa diganti. Pakai cara kompres "Utamakan ukuran".';
 export const PESAN_PROTEKSI_GABUNG =
-  'PDF ini diproteksi pembuatnya sehingga tidak bisa digabung. Hapus dari daftar, atau kompres sendiri dulu dengan "Pasti di bawah target" lalu gabungkan hasilnya.';
+  'PDF ini diproteksi pembuatnya sehingga tidak bisa digabung. Hapus dari daftar, atau kompres sendiri dulu dengan "Utamakan ukuran" lalu gabungkan hasilnya.';
 
 /** Memetakan galat pdf.js ke pesan yang dimengerti pengguna. */
 export function pesanGalatPdf(err: unknown): string {

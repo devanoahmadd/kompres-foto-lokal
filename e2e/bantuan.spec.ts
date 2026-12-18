@@ -61,11 +61,11 @@ test('pelat yang pilihannya hilang tidak muncul lagi sendiri', async ({ page, co
   await page.goto('/');
   await muatPdf(page, await buatPdfHalaman(context, 1));
   await page.getByRole('radio', { name: 'PDF', exact: true }).check({ force: true });
-  await page.getByRole('radio', { name: 'Pasti di bawah target' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Utamakan ukuran' }).check({ force: true });
   await tanya(page, 'Warna').click();
   await expect(pelat(page, 'Warna hasil PDF')).toBeVisible();
-  await page.getByRole('radio', { name: 'Teks tetap bisa dipilih' }).check({ force: true });
-  await page.getByRole('radio', { name: 'Pasti di bawah target' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Utamakan kualitas' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Utamakan ukuran' }).check({ force: true });
   await expect(tanya(page, 'Warna')).toBeVisible();
   await expect(page.locator('.pelat-bantuan')).toHaveCount(0);
 });

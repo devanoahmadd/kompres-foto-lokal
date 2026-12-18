@@ -6,7 +6,7 @@ type Props = {
   hasil: Hasil | null;
   url: string | null;
   onReset: () => void;
-  /** Kompres PDF mode teks tak mencapai target: proses ulang dengan mode "Pasti di bawah target". */
+  /** Kompres PDF mode teks tak mencapai target: proses ulang dengan mode "Utamakan ukuran". */
   onCobaPasti?: () => void;
   /** HP: kembali ke panel opsi (di bawah area kerja) untuk mengubah pilihan lalu Proses lagi. */
   onUbahPilihan?: () => void;
@@ -33,7 +33,7 @@ export default function DownloadBar({ hasil, url, onReset, onCobaPasti, onUbahPi
           <p>{hasil.peringatan}</p>
           {onCobaPasti && (
             <button type="button" className="tombol tombol-sekunder" onClick={onCobaPasti}>
-              Coba dengan &quot;Pasti di bawah target&quot;
+              Coba dengan &quot;Utamakan ukuran&quot;
             </button>
           )}
         </div>

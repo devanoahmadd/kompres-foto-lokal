@@ -44,12 +44,12 @@ const gambarPdf = (pdf: PDFDocument) =>
     .map(([, o]) => o)
     .filter((o): o is PDFRawStream => o instanceof PDFRawStream && o.dict.get(PDFName.of('Subtype'))?.toString() === '/Image');
 
-test('mode "Pasti di bawah target" + Abu-abu: 2 halaman scan → PDF < 100 KB, ukuran halaman tetap', async ({ page }) => {
+test('mode "Utamakan ukuran" + Abu-abu: 2 halaman scan → PDF < 100 KB, ukuran halaman tetap', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('/');
   const asli = await pdfScan(page, ['jpg', 'jpg']);
   await siapkanKompres(page, 'scan.pdf', asli);
-  await page.getByText('Pasti di bawah target').click();
+  await page.getByText('Utamakan ukuran').click();
   await page.getByLabel('Abu-abu', { exact: true }).check();
   await pilihTarget(page, '100');
   await page.getByRole('button', { name: 'Proses' }).click();
@@ -66,7 +66,7 @@ test('mode "Pasti di bawah target" + Abu-abu: 2 halaman scan → PDF < 100 KB, u
   ]);
 });
 
-test('mode "Teks tetap bisa dipilih": JPEG dan PNG (Flate) di dalam PDF dikompres ulang, teks tetap', async ({ page }) => {
+test('mode "Utamakan kualitas": JPEG dan PNG (Flate) di dalam PDF dikompres ulang, teks tetap', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('/');
   const asli = await pdfScan(page, ['jpg', 'png']);
@@ -90,12 +90,12 @@ test('target tak tercapai di mode teks → peringatan + tombol; klik → mode pa
   await siapkanKompres(page, 'berat.pdf', asli);
   await pilihTarget(page, '100');
   await page.getByRole('button', { name: 'Proses' }).click();
-  await expect(page.getByText(/masih di atas 100 KB\. Teks tetap bisa dipilih\./).first()).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByText(/masih di atas 100 KB\. Tulisan tetap tajam dan bisa disalin\./).first()).toBeVisible({ timeout: 150_000 });
   // Hasil tetap bisa diunduh; mode belum berubah sendiri.
   await expect(page.getByRole('link', { name: 'Unduh' })).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'Teks tetap bisa dipilih' })).toBeChecked();
-  await page.getByRole('button', { name: 'Coba dengan "Pasti di bawah target"' }).click();
-  await expect(page.getByRole('radio', { name: 'Pasti di bawah target' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Utamakan kualitas' })).toBeChecked();
+  await page.getByRole('button', { name: 'Coba dengan "Utamakan ukuran"' }).click();
+  await expect(page.getByRole('radio', { name: 'Utamakan ukuran' })).toBeChecked();
   await expect(page.getByText(/^Selesai: .* \(berat-kompres-100kb\.pdf\)$/)).toBeVisible({ timeout: 150_000 });
   const { isi } = await unduh(page);
   expect(isi.length).toBeLessThan(100 * 1024);
@@ -117,7 +117,7 @@ test('offline: kompres PDF kedua mode tanpa request keluar, storage kosong; Mula
   await page.getByRole('button', { name: 'Proses' }).click();
   await expect(page.getByText(/^Selesai: .* \(offline-kompres(-\d+[km]b)?\.pdf\)$/)).toBeVisible({ timeout: 150_000 });
 
-  await page.getByText('Pasti di bawah target').click();
+  await page.getByText('Utamakan ukuran').click();
   await pilihTarget(page, '200');
   await page.getByRole('button', { name: 'Proses' }).click();
   await expect(page.getByText(/^Selesai: .* \(offline-kompres-200kb\.pdf\)$/)).toBeVisible({ timeout: 150_000 });
@@ -126,7 +126,7 @@ test('offline: kompres PDF kedua mode tanpa request keluar, storage kosong; Mula
   // Mulai lagi saat memproses: kembali ke area drop, tidak ada status basi yang muncul kemudian.
   await page.getByRole('button', { name: 'Mulai lagi' }).click();
   await siapkanKompres(page, 'batal.pdf', asli);
-  await page.getByText('Pasti di bawah target').click();
+  await page.getByText('Utamakan ukuran').click();
   await page.getByRole('button', { name: 'Proses' }).click();
   await page.getByRole('button', { name: 'Mulai lagi' }).click();
   await expect(page.getByText('Taruh foto atau PDF di sini')).toBeVisible();
