@@ -314,3 +314,32 @@ test('laptop: Proses tidak menggulir halaman', async ({ page }) => {
   await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
   expect(await page.evaluate(() => window.scrollY)).toBe(yAwal);
 });
+
+/** Gaya lingkaran (::before) label tuas. */
+const lingkaran = (page: Page, sel: string) =>
+  page.locator(sel).first().evaluate((el) => {
+    const s = getComputedStyle(el, '::before');
+    return { lebarGaris: parseFloat(s.borderTopWidth), warnaGaris: s.borderTopColor };
+  });
+
+test('tuas titik LED: mode Kontras Tinggi tetap menandai pilihan aktif (garis lebih tebal)', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/');
+  const png = await buatGambarUji(page, 400, 300);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png });
+  const aktif = await lingkaran(page, '.tuas input:checked + label');
+  const tidak = await lingkaran(page, '.tuas input:not(:checked) + label');
+  expect(aktif.lebarGaris).toBeGreaterThanOrEqual(tidak.lebarGaris + 2);
+});
+
+test('tuas titik LED: saat opsi dikunci (memproses), pilihan tak aktif tampak mati', async ({ page }) => {
+  await page.goto('/');
+  const png = await buatGambarUji(page, 400, 300);
+  await page.locator('input[type="file"]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png });
+  const sel = '.tuas input:not(:checked) + label';
+  const normal = await lingkaran(page, sel);
+  // Fieldset dikunci seperti saat memproses (atribut disabled yang sama dipasang React).
+  await page.locator('.tuas').first().evaluate((el) => el.closest('fieldset')?.setAttribute('disabled', ''));
+  // Warna garis bertransisi 200 ms: tunggu sampai berubah.
+  await expect.poll(async () => (await lingkaran(page, sel)).warnaGaris).not.toBe(normal.warnaGaris);
+});

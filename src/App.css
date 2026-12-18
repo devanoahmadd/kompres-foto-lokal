@@ -1041,7 +1041,7 @@
   }
 }
 
-/* ---------- Tuas Persen / Piksel ---------- */
+/* ---------- Tuas (Ukuran file dan Ubah ukuran) ---------- */
 /* Tuas "Titik LED": radio flat berjajar; lingkaran kosong, yang aktif terisi titik oranye.
    Radio asli tetap ada (tersembunyi visual) untuk keyboard dan pembaca layar. */
 .tuas {
@@ -1106,6 +1106,24 @@
 
 .tuas input:disabled + label {
   cursor: not-allowed;
+}
+
+/* Dikunci (memproses): pilihan tak aktif tampak mati, seperti tuts .pilihan-fisik; teks tetap ≥ 4,5. */
+.tuas input:disabled:not(:checked) + label {
+  color: var(--mati-teks);
+}
+
+.tuas input:disabled:not(:checked) + label::before {
+  border-color: var(--tuts-bayang);
+  border-style: dashed;
+}
+
+/* Kontras Tinggi Windows: box-shadow (titik) dihapus browser; garis tebal menandai pilihan aktif. */
+@media (forced-colors: active) {
+  .tuas input:checked + label::before {
+    border-width: 5px;
+    border-color: Highlight;
+  }
 }
 
 /* ---------- Bingkai skala: kotak hasil di dalam kotak asli ---------- */
