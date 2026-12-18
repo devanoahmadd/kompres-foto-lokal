@@ -274,6 +274,9 @@ test('kontras teks tombol: Proses mati, tuts, dan keterangan ≥ 4,5', async ({ 
   await page.locator('input[type="file"]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png });
   const tuts = await warna('.pilihan-fisik input:not(:checked) + label');
   expect(rasioKontras(tuts.teks, tuts.latar)).toBeGreaterThanOrEqual(4.5);
+  // Tuas "Titik LED": teks pilihan yang tidak aktif tetap terbaca.
+  const tuas = await warna('.tuas input:not(:checked) + label');
+  expect(rasioKontras(tuas.teks, tuas.latar)).toBeGreaterThanOrEqual(4.5);
 });
 
 test('kenop: sorotan pembaca layar seukuran kenop, bukan titik 1 px', async ({ page }) => {

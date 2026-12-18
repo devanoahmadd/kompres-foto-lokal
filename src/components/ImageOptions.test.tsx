@@ -57,6 +57,11 @@ describe('ImageOptions: target ukuran', () => {
     expect(render({ targetKb: 200 })).toContain('class="blok-target"');
   });
 
+  it('tuas bentuk "Titik LED": tanpa gagang geser (flat), kedua tuas', () => {
+    expect(render({ targetKb: 200 })).not.toContain('tuas-gagang');
+    expect(render({ targetKb: null, resize: { mode: 'px', lebar: null, tinggi: null, kunciRasio: true } })).not.toContain('tuas-gagang');
+  });
+
   it('target aktif: tuas di posisi "Batasi ukuran"', () => {
     const html = render({ targetKb: 200 });
     expect(html).toMatch(/<div class="tuas" data-posisi="target">/);

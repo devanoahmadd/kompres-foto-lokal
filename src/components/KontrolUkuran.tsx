@@ -76,7 +76,6 @@ export default function KontrolUkuran({
           />
           <label htmlFor={`${id}-cara-bebas`}>{lossy ? 'Atur kualitas' : labelTanpaBatas}</label>
         </span>
-        <span className="tuas-gagang" aria-hidden="true" />
       </div>
 
       {lossy && targetKb === null && (

@@ -120,7 +120,6 @@ export default function ImageOptions({
             />
             <label htmlFor={`${id}-m-px`}>Piksel</label>
           </span>
-          <span className="tuas-gagang" aria-hidden="true" />
         </div>
 
         <div className="bingkai-skala" aria-hidden="true">
