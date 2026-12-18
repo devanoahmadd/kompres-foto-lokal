@@ -40,7 +40,7 @@ export const TEKS_BANTUAN: Record<KunciBantuan, EntriBantuan> = {
   caraKompres: {
     judul: 'Cara kompres',
     kelompok: 'pdf',
-    teks: 'Cara aplikasi mengecilkan PDF. Pilih **Utamakan kualitas** untuk CV atau dokumen yang tulisannya masih perlu disalin; ukurannya belum tentu sekecil yang diminta. Pilih **Utamakan ukuran** untuk scan KTP, ijazah, atau formulir yang punya batas ukuran unggah: hasilnya pasti di bawah target.',
+    teks: 'Cara aplikasi mengecilkan PDF. Pilih **Utamakan teks** untuk CV atau dokumen yang tulisannya masih perlu disalin; ukurannya belum tentu sekecil yang diminta. Pilih **Utamakan ukuran** untuk scan KTP, ijazah, atau formulir yang punya batas ukuran unggah: hasilnya pasti di bawah target.',
   },
   warna: {
     judul: 'Warna',

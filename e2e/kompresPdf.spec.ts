@@ -66,7 +66,7 @@ test('mode "Utamakan ukuran" + Abu-abu: 2 halaman scan → PDF < 100 KB, ukuran 
   ]);
 });
 
-test('mode "Utamakan kualitas": JPEG dan PNG (Flate) di dalam PDF dikompres ulang, teks tetap', async ({ page }) => {
+test('mode "Utamakan teks": JPEG dan PNG (Flate) di dalam PDF dikompres ulang, teks tetap', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('/');
   const asli = await pdfScan(page, ['jpg', 'png']);
@@ -93,7 +93,7 @@ test('target tak tercapai di mode teks → peringatan + tombol; klik → mode pa
   await expect(page.getByText(/masih di atas 100 KB\. Tulisan tetap tajam dan bisa disalin\./).first()).toBeVisible({ timeout: 150_000 });
   // Hasil tetap bisa diunduh; mode belum berubah sendiri.
   await expect(page.getByRole('link', { name: 'Unduh' })).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'Utamakan kualitas' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Utamakan teks' })).toBeChecked();
   await page.getByRole('button', { name: 'Coba dengan "Utamakan ukuran"' }).click();
   await expect(page.getByRole('radio', { name: 'Utamakan ukuran' })).toBeChecked();
   await expect(page.getByText(/^Selesai: .* \(berat-kompres-100kb\.pdf\)$/)).toBeVisible({ timeout: 150_000 });

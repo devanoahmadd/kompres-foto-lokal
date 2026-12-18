@@ -64,7 +64,7 @@ test('pelat yang pilihannya hilang tidak muncul lagi sendiri', async ({ page, co
   await page.getByRole('radio', { name: 'Utamakan ukuran' }).check({ force: true });
   await tanya(page, 'Warna').click();
   await expect(pelat(page, 'Warna hasil PDF')).toBeVisible();
-  await page.getByRole('radio', { name: 'Utamakan kualitas' }).check({ force: true });
+  await page.getByRole('radio', { name: 'Utamakan teks' }).check({ force: true });
   await page.getByRole('radio', { name: 'Utamakan ukuran' }).check({ force: true });
   await expect(tanya(page, 'Warna')).toBeVisible();
   await expect(page.locator('.pelat-bantuan')).toHaveCount(0);

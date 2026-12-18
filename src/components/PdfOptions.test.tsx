@@ -65,12 +65,22 @@ describe('PdfOptions: kompres PDF', () => {
     expect(pdf()).toContain('3 halaman → 1 PDF lebih kecil');
   });
 
-  it('dua cara kompres sebagai radio titik LED berpenjelas; "Utamakan kualitas" terpilih awal', () => {
+  it('kalimat soal target di penjelas hanya muncul bila "Batasi ukuran" aktif', () => {
+    expect(pdf({ targetKb: 200 })).toContain('Ukurannya belum tentu di bawah target.');
+    const penjelas = (html: string) => /id="[^"]*-mode-bantu">([^<]*)</.exec(html)?.[1] ?? '';
+    expect(penjelas(pdf({ targetKb: null }))).not.toContain('target');
+    expect(pdf({ targetKb: 200, modeKompres: 'raster' })).toContain('jadi hasilnya pasti di bawah target.');
+    const tanpa = pdf({ targetKb: null, modeKompres: 'raster' });
+    expect(tanpa).toContain('Setiap halaman dijadikan gambar.');
+    expect(penjelas(tanpa)).not.toContain('target');
+  });
+
+  it('dua cara kompres sebagai radio titik LED berpenjelas; "Utamakan teks" terpilih awal', () => {
     const html = pdf();
     expect(html).toMatch(/<div class="tuas"><span><input[^>]*value="teks"/);
     expect(html).toContain('Tulisan tetap tajam dan bisa disalin.');
     expect(html).toContain('>Cara kompres</span>');
-    expect(html).toContain('>Utamakan kualitas<');
+    expect(html).toContain('>Utamakan teks<');
     expect(html).toContain('>Utamakan ukuran<');
     expect(html).toMatch(/<input[^>]*checked=""[^>]*value="teks"/);
     const id = /<fieldset[^>]*aria-describedby="([^"]+)"[^>]*>\s*<legend><span[^>]*>Cara kompres/.exec(html)?.[1];

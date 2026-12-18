@@ -155,7 +155,7 @@ async function gantiGambar(lib: PdfLib, pdf: PDFDocument, kualitas: number, skal
 }
 
 /**
- * Mode "Utamakan kualitas" (teks): hanya gambar di dalam PDF yang dikompres ulang; teks, font, dan
+ * Mode "Utamakan teks": hanya gambar di dalam PDF yang dikompres ulang; teks, font, dan
  * vektor tidak disentuh. Target tidak dijamin: bila tidak tercapai, hasil terkecil dikembalikan
  * dengan tercapai = false, dan UI yang bertanya ke pengguna.
  */

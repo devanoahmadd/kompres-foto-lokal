@@ -12,9 +12,12 @@ type Props = {
   onUbah: (o: Partial<OpsiPdf>) => void;
 };
 
-const MODE: ReadonlyArray<[ModeKompres, string, string]> = [
-  ["teks", "Utamakan kualitas", "Tulisan tetap tajam dan bisa disalin. Cocok untuk CV atau dokumen digital. Ukurannya belum tentu di bawah target."],
-  ["raster", "Utamakan ukuran", "Setiap halaman dijadikan gambar, jadi hasilnya pasti di bawah target. Cocok untuk scan KTP, ijazah, atau formulir. Tulisan tidak bisa disalin lagi."],
+/** Penjelas tiap cara; kalimat soal target hanya bila "Batasi ukuran" aktif (adaTarget). */
+const MODE: ReadonlyArray<[ModeKompres, string, (adaTarget: boolean) => string]> = [
+  ["teks", "Utamakan teks", (t) =>
+    `Tulisan tetap tajam dan bisa disalin. Cocok untuk CV atau dokumen digital.${t ? " Ukurannya belum tentu di bawah target." : ""}`],
+  ["raster", "Utamakan ukuran", (t) =>
+    `Setiap halaman dijadikan gambar${t ? ", jadi hasilnya pasti di bawah target" : ""}. Cocok untuk scan KTP, ijazah, atau formulir. Tulisan tidak bisa disalin lagi.`],
 ];
 
 const WARNA: ReadonlyArray<[WarnaKompres, string]> = [
@@ -53,7 +56,7 @@ export default function PilihanModeKompres({ opsi, nonaktif, onUbah }: Props) {
         ))}
       </div>
       <p className="redup" id={`${id}-mode-bantu`}>
-        {mode?.[2]}
+        {mode?.[2](opsi.targetKb !== null)}
       </p>
     </fieldset>
     <PelatBantuan panduan={pCaraKompres} />

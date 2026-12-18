@@ -1041,7 +1041,7 @@
   }
 }
 
-/* ---------- Tuas (Ukuran file dan Ubah ukuran) ---------- */
+/* ---------- Tuas (Ukuran file, Ubah ukuran, Cara kompres) ---------- */
 /* Tuas "Titik LED": radio flat berjajar; lingkaran kosong, yang aktif terisi titik oranye.
    Radio asli tetap ada (tersembunyi visual) untuk keyboard dan pembaca layar. */
 .tuas {
