@@ -2,6 +2,7 @@ import { useId, useState, type CSSProperties } from 'react';
 import type { Dimensi } from '../lib/dimensi';
 import { formatBytes } from '../lib/formatBytes';
 import { labelPerubahan } from '../lib/labelPerubahan';
+import { useHitungTurun } from '../hooks/useHitungTurun';
 
 type Props = {
   asliUrl: string;
@@ -35,6 +36,8 @@ export default function PreviewCompare({
   const id = useId();
   const [posisi, setPosisi] = useState(50);
   const adaHasil = hasilUrl !== null && ukuranHasil !== null && dimensiHasil !== null;
+  // Angka hasil menghitung turun dari ukuran asli (bersamaan dengan bar); pembaca layar hanya mendapat nilai akhir.
+  const berjalan = useHitungTurun(ukuranAsli, adaHasil ? ukuranHasil : null);
 
   return (
     <section className="bagian preview" aria-labelledby={`${id}-judul`}>
@@ -88,7 +91,8 @@ export default function PreviewCompare({
           <div>
             <dt>Hasil</dt>
             <dd className="angka sinyal">
-              {formatBytes(ukuranHasil)}
+              <span aria-hidden="true">{formatBytes(berjalan ?? ukuranHasil)}</span>
+              <span className="visual-tersembunyi">{formatBytes(ukuranHasil)}</span>
               <span
                 className="bar-ukuran hasil"
                 style={{ '--isi': Math.min(1, Math.round((ukuranHasil / ukuranAsli) * 1000) / 1000) } as CSSProperties}

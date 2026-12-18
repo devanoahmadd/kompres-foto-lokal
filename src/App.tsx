@@ -354,6 +354,8 @@ export default function App() {
                 />
                 <div className="area-preview">
                   <PreviewCompare
+                    // Hasil baru → komponen baru: angka hasil dan bar mulai lagi dari ukuran asli.
+                    key={hasilUrl ?? 'tanpa-hasil'}
                     memindai={state.tahap === 'memproses'}
                     asliUrl={asliUrl}
                     hasilUrl={hasilUrl}

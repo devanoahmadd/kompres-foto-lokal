@@ -86,3 +86,14 @@ describe('PreviewCompare: struktur daftar valid', () => {
     for (const isi of anakDiv) expect(isi.replace(/<(dt|dd)[^>]*>[\s\S]*?<\/\1>/g, '')).toBe('');
   });
 });
+
+describe('PreviewCompare: angka hasil menghitung turun', () => {
+  it('angka hasil yang dibaca pembaca layar selalu nilai akhir', () => {
+    const html = renderToString(<PreviewCompare {...props} />);
+    const dd = /<dt>Hasil<\/dt><dd class="angka sinyal">([\s\S]*?)<\/dd>/.exec(html)?.[1] ?? '';
+    // Teks untuk pembaca layar: nilai akhir. Angka berjalan disembunyikan dari pembaca layar.
+    expect(dd).toContain('<span class="visual-tersembunyi">1 MB</span>');
+    expect(dd).toMatch(/<span aria-hidden="true"[^>]*>[^<]+<\/span>/);
+    expect(dd.replace(/<span aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, '')).not.toMatch(/>[^<]*4 MB/);
+  });
+});
