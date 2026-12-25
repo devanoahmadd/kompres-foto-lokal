@@ -21,6 +21,23 @@ export async function buatGambarUji(page: Page, lebar: number, tinggi: number, m
   return Buffer.from(dataUrl.split(',')[1] ?? '', 'base64');
 }
 
+/**
+ * Mencatat perataan setiap gulir ke area kerja. Posisi layar berubah lagi begitu proses selesai, jadi
+ * gulir saat Proses ditekan tidak bisa diperiksa dari posisi: hasilnya bergantung secepat apa proses.
+ */
+export async function catatGulir(page: Page): Promise<() => Promise<string[]>> {
+  await page.evaluate(() => {
+    const w = window as unknown as { gulirArea: string[] };
+    w.gulirArea = [];
+    const asli = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (arg) {
+      if (this.matches('.panel-layar') && typeof arg === 'object') w.gulirArea.push(String(arg.block));
+      asli.call(this, arg);
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { gulirArea: string[] }).gulirArea);
+}
+
 /** Mencatat semua request yang keluar dari origin uji. */
 export function catatRequestLuar(context: BrowserContext, origin: string): string[] {
   const luar: string[] = [];

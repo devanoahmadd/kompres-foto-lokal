@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFString } from 'pdf-lib';
-import { buatGambarDuaWarna, buatGambarNoise, buatPdfHalaman, catatRequestLuar, sisipOrientasiExif, tungguSwMengontrol } from './bantu';
+import { buatGambarDuaWarna, buatGambarNoise, buatPdfHalaman, catatGulir, catatRequestLuar, sisipOrientasiExif, tungguSwMengontrol } from './bantu';
 
 async function unduh(page: Page): Promise<{ nama: string; isi: Buffer }> {
   const tunggu = page.waitForEvent('download');
@@ -319,9 +319,12 @@ test.describe('HP 375 px', () => {
     const proses = page.getByRole('button', { name: 'Proses' });
     await proses.scrollIntoViewIfNeeded();
     const kerja = page.getByRole('region', { name: 'Area kerja' });
+    const gulirArea = await catatGulir(page);
     await proses.click();
-    await expect.poll(async () => (await kerja.boundingBox())?.y ?? -1e9).toBeGreaterThanOrEqual(-1);
-    await expect(kerja).toBeFocused();
     await expect(page.getByText('✓ Selesai')).toBeVisible({ timeout: 60_000 });
+    // Saat Proses ditekan layar dibawa ke awal area hasil; setelah selesai tombol Unduh harus terlihat.
+    expect((await gulirArea())[0]).toBe('start');
+    await expect(kerja).toBeFocused();
+    await expect(page.getByRole('link', { name: 'Unduh' })).toBeInViewport({ ratio: 1 });
   });
 });

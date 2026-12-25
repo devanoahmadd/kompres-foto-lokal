@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { buatGambarNoise, buatGambarUji, buatPdfHalaman } from './bantu';
+import { buatGambarNoise, buatGambarUji, buatPdfHalaman, catatGulir } from './bantu';
 import { rasioKontras } from '../src/lib/kontras';
 
 test('kenop target: keyboard (panah, PageUp, Home/End) dan satuan terbaca', async ({ page }) => {
@@ -196,12 +196,14 @@ test.describe('ponsel 375 px', () => {
     await proses.scrollIntoViewIfNeeded();
     const kerja = page.getByRole('region', { name: 'Area kerja' });
     await expect(kerja).not.toBeInViewport({ ratio: 0.5 });
+    const gulirArea = await catatGulir(page);
     await proses.click();
-    await expect(kerja).toBeInViewport();
-    // Awal area kerja (judul file, preview) yang tampil, bukan hanya ekornya.
-    await expect.poll(async () => (await kerja.boundingBox())?.y ?? -1e9).toBeGreaterThanOrEqual(-1);
-    await expect(kerja).toBeFocused();
     await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
+    // Gulir pertama ke awal area kerja (judul file, preview), bukan hanya ekornya.
+    expect((await gulirArea())[0]).toBe('start');
+    await expect(kerja).toBeInViewport();
+    await expect(kerja).toBeFocused();
+    await expect(page.getByRole('link', { name: 'Unduh' })).toBeInViewport({ ratio: 1 });
   });
 
   test('gulir pertama terhenti (mis. layar disentuh) → tetap sampai ke hasil saat selesai', async ({ page }) => {
