@@ -45,23 +45,17 @@ Sebelum mematikan internet, tunggu sampai di bagian atas aplikasi tertulis **Sia
 2. Ketuk menu titik tiga, lalu "Pasang aplikasi" atau "Tambahkan ke layar utama".
 3. Ketuk Pasang.
 
-<!-- gambar: docs-publik/pasang-android.png -->
-
 ### iPhone dan iPad (Safari)
 
 1. Buka alamat aplikasi di Safari.
 2. Ketuk tombol Bagikan.
-3. Pilih "Tambah ke Layar Utama".
-
-<!-- gambar: docs-publik/pasang-iphone.png -->
+3. Pilih "Tambah ke Layar Utama", lalu ketuk Tambah.
 
 ### Laptop (Chrome atau Edge)
 
 1. Buka alamat aplikasi.
 2. Klik ikon pasang di ujung kanan bilah alamat.
 3. Klik Pasang.
-
-<!-- gambar: docs-publik/pasang-laptop.png -->
 
 ## Fitur dan batasan
 
