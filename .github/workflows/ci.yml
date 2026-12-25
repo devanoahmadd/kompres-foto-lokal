@@ -181,3 +181,27 @@ jobs:
             exit 1
           fi
           echo "Versi \`$ID_VERSI\` aktif dan lolos cek:situs di $URL_UTAMA." >> "$GITHUB_STEP_SUMMARY"
+
+      # Domain sendiri dipasang lewat dasbor Cloudflare (Custom Domain). Diperiksa terpisah karena
+      # setelan zona (Bot Fight Mode, Email Obfuscation, dll.) bisa menyisipkan skrip hanya di sini.
+      - name: Periksa domain sendiri
+        env:
+          ID_VERSI: ${{ steps.unggah.outputs.id || steps.pertama.outputs.id }}
+          URL_DOMAIN: https://kompreslokal.my.id
+        run: |
+          lulus=false
+          for i in 1 2 3 4 5 6; do
+            if npm run cek:situs -- "$URL_DOMAIN"; then lulus=true; break; fi
+            echo "Percobaan $i gagal."
+            if [ "$i" -lt 6 ]; then sleep 10; fi
+          done
+          if [ "$lulus" != true ]; then
+            {
+              echo "## Pemeriksaan domain sendiri GAGAL"
+              echo ""
+              echo "Versi \`$ID_VERSI\` **sudah aktif**, tetapi cek:situs gagal di $URL_DOMAIN."
+              echo "Periksa Custom Domain dan setelan zona di dasbor Cloudflare."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "Versi \`$ID_VERSI\` lolos cek:situs di $URL_DOMAIN." >> "$GITHUB_STEP_SUMMARY"
