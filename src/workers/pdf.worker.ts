@@ -1,6 +1,6 @@
 // Web Worker PDF: pdf.js (di worker bersarang) → render halaman ke OffscreenCanvas → JPG/PNG/ZIP.
 // Tidak ada akses jaringan: sumber daya pdf.js dari bundel lokal (DataPdfLokal), CSP tetap ketat.
-import { getDocument, GlobalWorkerOptions, type PDFDocumentLoadingTask } from 'pdfjs-dist';
+import { getDocument, PDFWorker, type PDFDocumentLoadingTask } from 'pdfjs-dist';
 import urlWorkerPdfjs from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { Dimensi } from '../lib/dimensi';
 import { namaGabung, namaPdf } from '../lib/namaHasil';
@@ -23,7 +23,10 @@ const ctx = self as unknown as {
   postMessage(pesan: ResponsPdf): void;
 };
 
-GlobalWorkerOptions.workerPort = new Worker(urlWorkerPdfjs, { type: 'module' });
+// Satu PDFWorker untuk semua dokumen, diteruskan lewat getDocument({ worker }). Lewat
+// GlobalWorkerOptions.workerPort, worker itu "dimiliki" dokumen pertama dan ikut dibongkar saat ditutup,
+// sehingga file berikutnya yang dibuka di sela itu ditolak pdf.js.
+const pekerjaPdfjs = PDFWorker.create({ port: new Worker(urlWorkerPdfjs, { type: 'module' }) });
 
 /** pdf.js membuat kanvas sementara lewat pabrik ini; di worker tidak ada `document`. */
 class PabrikKanvas {
@@ -49,6 +52,7 @@ const PRATINJAU_SISI = 800;
 
 async function buka(file: Blob): Promise<{ tugas: PDFDocumentLoadingTask; dok: DokumenPdf }> {
   const tugas = getDocument({
+    worker: pekerjaPdfjs,
     data: new Uint8Array(await file.arrayBuffer()),
     useWorkerFetch: false,
     // Tanpa WebAssembly: CSP tidak perlu 'wasm-unsafe-eval'; dekoder JBIG2/JPX memakai fallback JS lokal.

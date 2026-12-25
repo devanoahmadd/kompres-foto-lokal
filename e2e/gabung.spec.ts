@@ -43,6 +43,24 @@ test('3 file (PDF 2 hal, JPG, PNG) → urutan diubah dengan keyboard → dok-gab
   expect(ukuranHalaman(hasil)).toEqual([...ukuranHalaman(asli), [150, 75], [300, 225]]);
 });
 
+// Regresi: menutup satu dokumen pernah membongkar worker pdf.js bersama tepat saat file berikutnya
+// dibuka, sehingga PDF yang baik ditolak sebagai "rusak". Balapannya bergantung waktu, maka file-nya banyak.
+test('20 PDF sekaligus → semuanya terbaca, tidak ada yang ditolak', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  const files = [];
+  for (let i = 0; i < 20; i++) {
+    const pdf = await PDFDocument.create();
+    pdf.addPage([595, 842]).drawText(`File ${i}`, { x: 60, y: 700, size: 40 });
+    files.push({ name: `f${i}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save()) });
+  }
+  await page.locator('input[type="file"]').setInputFiles(files);
+  await expect(page.getByRole('heading', { name: 'Opsi gabung' })).toBeVisible({ timeout: 60_000 });
+  // Tombol Proses baru aktif setelah semua file selesai dibaca.
+  await expect(page.getByRole('button', { name: 'Proses' })).toBeEnabled({ timeout: 60_000 });
+  await expect(page.locator('.kartu-nama')).toHaveCount(20);
+});
+
 test('hapus sampai tersisa 1 file → Proses mati dan diminta tambah file; Mulai lagi → kosong', async ({ page }) => {
   await page.goto('/');
   const a = await buatGambarNoise(page, 100, 100, 'image/png');
