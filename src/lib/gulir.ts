@@ -25,7 +25,19 @@ export function terlihat(el: Element, sisa = 120): boolean {
  */
 export function gulirKe(el: HTMLElement, opsi: { hanyaBilaTakTerlihat?: boolean } = {}): boolean {
   if (opsi.hanyaBilaTakTerlihat && terlihat(el)) return false;
-  el.scrollIntoView({ behavior: kurangiGerak() ? 'auto' : 'smooth', block: 'start' });
-  el.focus({ preventScroll: true });
+  gulirDanFokus(el, 'start');
   return true;
+}
+
+/**
+ * Setelah proses selesai: tombol Unduh ada di dasar area hasil. Bila area itu lebih tinggi dari layar,
+ * sejajarkan ujung bawahnya agar tombol langsung terlihat; bila muat, tampilkan dari awal.
+ */
+export function gulirKeHasil(el: HTMLElement): void {
+  gulirDanFokus(el, el.getBoundingClientRect().height > globalThis.innerHeight ? 'end' : 'start');
+}
+
+function gulirDanFokus(el: HTMLElement, block: ScrollLogicalPosition) {
+  el.scrollIntoView({ behavior: kurangiGerak() ? 'auto' : 'smooth', block });
+  el.focus({ preventScroll: true });
 }

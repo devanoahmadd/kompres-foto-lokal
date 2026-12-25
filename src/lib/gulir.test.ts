@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { gulirKe, kurangiGerak, tataBertumpuk, terlihat } from './gulir';
+import { gulirKe, gulirKeHasil, kurangiGerak, tataBertumpuk, terlihat } from './gulir';
 
 /** Elemen palsu: vitest berjalan tanpa DOM, cukup bagian yang dipakai gulir.ts. */
-function elemen(top: number) {
+function elemen(top: number, height = 0) {
   const el = {
-    getBoundingClientRect: () => ({ top }),
+    getBoundingClientRect: () => ({ top, height }),
     scrollIntoView: vi.fn(),
     focus: vi.fn(),
   };
@@ -55,6 +55,23 @@ describe('terlihat', () => {
     expect(terlihat(elemen(900))).toBe(false);
     expect(terlihat(elemen(700))).toBe(false);
     expect(terlihat(elemen(-50))).toBe(false);
+  });
+});
+
+describe('gulirKeHasil', () => {
+  it('area hasil muat di layar → sejajarkan awalnya', () => {
+    layar(800);
+    const el = elemen(1500, 800);
+    gulirKeHasil(el);
+    expect(el.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+  });
+
+  it('lebih tinggi dari layar → sejajarkan ujung bawahnya agar bar unduh terlihat', () => {
+    layar(640);
+    const el = elemen(0, 950);
+    gulirKeHasil(el);
+    expect(el.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'end' });
+    expect(el.focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 });
 

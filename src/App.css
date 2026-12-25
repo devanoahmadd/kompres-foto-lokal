@@ -1658,8 +1658,9 @@
 }
 
 .hasil-gabung img {
-  max-width: min(100%, 320px);
-  max-height: 360px;
+  /* Lebar dibatasi agar tinggi ≤ 360 px tanpa merusak rasio; tempatnya ada sejak sebelum termuat. */
+  width: min(100%, 320px, calc(360px * var(--rasio, 1)));
+  aspect-ratio: var(--rasio, 1);
   border-radius: 6px;
   background: #fff;
 }

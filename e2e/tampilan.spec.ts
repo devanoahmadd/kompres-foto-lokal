@@ -224,9 +224,26 @@ test.describe('ponsel 375 px', () => {
     });
     await proses.click();
     await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
-    const kerja = page.getByRole('region', { name: 'Area kerja' });
-    await expect.poll(async () => Math.abs((await kerja.boundingBox())?.y ?? 1e9)).toBeLessThanOrEqual(1);
+    await expect(page.getByRole('link', { name: 'Unduh' })).toBeInViewport({ ratio: 1 });
   });
+
+  // Layar HP kecil: area hasil lebih tinggi dari layar, jadi yang harus terlihat adalah bar unduh.
+  for (const kasus of ['foto', 'gabung'] as const) {
+    test(`360×640, ${kasus}: tombol Unduh utuh di layar setelah selesai`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 640 });
+      await page.goto('/');
+      const png = await buatGambarUji(page, 1200, 1600);
+      const berkas = (name: string) => ({ name, mimeType: 'image/png', buffer: png });
+      await page.locator('input[type="file"]').setInputFiles(kasus === 'foto' ? [berkas('a.png')] : [berkas('a.png'), berkas('b.png')]);
+      await page.getByRole('button', { name: 'Proses' }).click();
+      const unduh = page.getByRole('link', { name: 'Unduh' });
+      await expect(unduh).toBeVisible({ timeout: 60_000 });
+      await expect(unduh).toBeInViewport({ ratio: 1 });
+      // Pratinjau yang termuat belakangan tidak boleh mendorong tombol keluar layar lagi.
+      await page.waitForTimeout(1500);
+      await expect(unduh).toBeInViewport({ ratio: 1 });
+    });
+  }
 
   test('selesai: "✓ Selesai", lalu "Ubah pilihan ↓" kembali ke opsi', async ({ page }) => {
     await page.goto('/');

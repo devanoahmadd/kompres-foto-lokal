@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
 import AreaKerja from './components/AreaKerja';
 import BantuanProvider from './components/BantuanProvider';
 import DaftarGabung from './components/DaftarGabung';
@@ -21,7 +21,7 @@ import { alurGabungReducer, gabungPeringatan, teksStatusGabung, totalHalaman } f
 import type { KunciBantuan } from './lib/bantuan';
 import { bacaInfo } from './lib/bacaInfo';
 import { formatBytes } from './lib/formatBytes';
-import { gulirKe, tataBertumpuk } from './lib/gulir';
+import { gulirKe, gulirKeHasil, tataBertumpuk } from './lib/gulir';
 import { BATAS_FILE_GABUNG, periksaBatasGabung, type ItemGabung } from './lib/gabung';
 import { pesanTeksDiAtas } from './lib/kompresPdf';
 import { lebarPilihan, namaGambar } from './lib/namaHasil';
@@ -84,9 +84,9 @@ export default function App() {
   };
 
   // Gulir saat Proses ditekan bisa terhenti (layar disentuh, isi halaman berubah) tanpa pemberitahuan,
-  // jadi begitu hasil ada, HP dibawa lagi ke area hasil. Bila sudah pas, layar tidak bergerak.
+  // jadi begitu hasil ada, HP dibawa lagi ke area hasil, dengan tombol Unduh terlihat.
   useEffect(() => {
-    if (unduhUrl && refLayar.current && tataBertumpuk()) gulirKe(refLayar.current);
+    if (unduhUrl && refLayar.current && tataBertumpuk()) gulirKeHasil(refLayar.current);
   }, [unduhUrl]);
 
   const onFile = async (file: File) => {
@@ -338,7 +338,12 @@ export default function App() {
                   )}
                   {gabung.tahap === 'selesai' && hasilUrl && (
                     <figure className="hasil-gabung">
-                      <img src={hasilUrl} alt="Halaman 1 hasil" />
+                      {/* Rasio halaman memesan tempat sebelum gambar termuat, agar gulir ke tombol Unduh tidak bergeser. */}
+                      <img
+                        src={hasilUrl}
+                        alt="Halaman 1 hasil"
+                        style={{ '--rasio': gabung.hasil.dimensi.lebar / gabung.hasil.dimensi.tinggi } as CSSProperties}
+                      />
                       <figcaption className="angka">{`${formatBytes(ukuranGabung)} → ${formatBytes(gabung.hasil.ukuran)}`}</figcaption>
                     </figure>
                   )}
