@@ -1,4 +1,4 @@
-import { useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import AreaKerja from './components/AreaKerja';
 import BantuanProvider from './components/BantuanProvider';
 import DaftarGabung from './components/DaftarGabung';
@@ -82,6 +82,12 @@ export default function App() {
   const keHasil = () => {
     if (refLayar.current && tataBertumpuk()) gulirKe(refLayar.current, { hanyaBilaTakTerlihat: true });
   };
+
+  // Gulir saat Proses ditekan bisa terhenti (layar disentuh, isi halaman berubah) tanpa pemberitahuan,
+  // jadi begitu hasil ada, HP dibawa lagi ke area hasil. Bila sudah pas, layar tidak bergerak.
+  useEffect(() => {
+    if (unduhUrl && refLayar.current && tataBertumpuk()) gulirKe(refLayar.current);
+  }, [unduhUrl]);
 
   const onFile = async (file: File) => {
     setMembaca(true);

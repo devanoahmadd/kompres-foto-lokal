@@ -204,6 +204,30 @@ test.describe('ponsel 375 px', () => {
     await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
   });
 
+  test('gulir pertama terhenti (mis. layar disentuh) → tetap sampai ke hasil saat selesai', async ({ page }) => {
+    await page.goto('/');
+    const png = await buatGambarUji(page, 800, 600);
+    await page.locator('input[type="file"]').setInputFiles({ name: 'uji.png', mimeType: 'image/png', buffer: png });
+    const proses = page.getByRole('button', { name: 'Proses' });
+    await proses.scrollIntoViewIfNeeded();
+    // Sentuhan saat gulir halus menghentikannya tanpa pemberitahuan: tiru dengan membuang gulir pertama.
+    await page.evaluate(() => {
+      const asli = Element.prototype.scrollIntoView;
+      let sudah = false;
+      Element.prototype.scrollIntoView = function (arg) {
+        if (!sudah) {
+          sudah = true;
+          return;
+        }
+        asli.call(this, arg);
+      };
+    });
+    await proses.click();
+    await expect(page.getByText(/^Selesai:/)).toBeVisible({ timeout: 60_000 });
+    const kerja = page.getByRole('region', { name: 'Area kerja' });
+    await expect.poll(async () => Math.abs((await kerja.boundingBox())?.y ?? 1e9)).toBeLessThanOrEqual(1);
+  });
+
   test('selesai: "✓ Selesai", lalu "Ubah pilihan ↓" kembali ke opsi', async ({ page }) => {
     await page.goto('/');
     const png = await buatGambarUji(page, 800, 600);
