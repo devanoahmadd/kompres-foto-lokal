@@ -2,7 +2,7 @@
 
 Alat untuk mengecilkan, mengubah ukuran, dan mengonversi foto serta PDF. Semuanya berjalan di perangkatmu sendiri, bukan di server.
 
-## [Buka aplikasi](https://kompres-foto-lokal.<akun>.workers.dev)
+## [Buka aplikasi](https://kompres-foto-lokal.devanoahmadd.workers.dev)
 
 Tidak perlu daftar. Tidak perlu akun.
 
@@ -17,7 +17,7 @@ Kamu tidak perlu percaya begitu saja. Ini cara kerjanya dan cara memeriksanya.
   "connect-src 'none'"
   ```
 
-  Artinya browser memblokir permintaan data keluar dari halaman, seperti `fetch`, XHR, WebSocket, dan beacon. Skrip, gambar, dan font hanya boleh berasal dari situs ini sendiri. Dua file, `sw.js` dan `registerSW.js`, dikecualikan dari header CSP karena service worker perlu mengunduh file aplikasi agar bisa dipakai offline; keduanya tetap berasal dari situs ini sendiri. Aturan ini ditulis di satu tempat: [`vite-plugins/csp.ts`](vite-plugins/csp.ts). File [`vite-plugins/headersCloudflare.ts`](vite-plugins/headersCloudflare.ts) membuat berkas `_headers` dari aturan yang sama, supaya Cloudflare juga mengirimnya sebagai header HTTP.
+  Artinya browser memblokir permintaan data keluar dari halaman, seperti `fetch`, XHR, WebSocket, dan beacon. Skrip dan font hanya boleh berasal dari situs ini sendiri; gambar hanya dari situs ini atau yang dibuat di dalam browser (misalnya pratinjau foto yang sedang kamu olah). Dua file, `sw.js` dan `registerSW.js`, dikecualikan dari header CSP karena service worker perlu mengunduh file aplikasi agar bisa dipakai offline; keduanya tetap berasal dari situs ini sendiri. Aturan ini ditulis di satu tempat: [`vite-plugins/csp.ts`](vite-plugins/csp.ts). File [`vite-plugins/headersCloudflare.ts`](vite-plugins/headersCloudflare.ts) membuat berkas `_headers` dari aturan yang sama, supaya Cloudflare juga mengirimnya sebagai header HTTP.
 - **Tanpa akun, iklan, pelacak, dan histori.** Aplikasi tidak menyimpan file atau riwayatmu.
 - **Situs dibangun otomatis dari repo ini.** Setiap push ke `main` diuji (typecheck, lint, test, build, `cek:dist`, e2e). Hasilnya diunggah sebagai versi pratinjau, lalu diperiksa oleh [`scripts/cek-situs.mjs`](scripts/cek-situs.mjs): aturan CSP ada, dan HTML tidak disisipi skrip. Baru setelah itu versi tersebut diaktifkan. Lihat riwayatnya di [tab Actions](https://github.com/devanoahmadd/kompres-foto-lokal/actions).
 - **Kode terbuka, berlisensi MIT.** Siapa saja boleh membacanya.
