@@ -11,7 +11,7 @@ Dokumen perencanaan ada di `docs/`. **Folder ini hanya ada di laptop pengelola d
 | `docs/prd.md` | Tujuan, fitur, non-goal |
 | `docs/tech-spec.md` | Arsitektur, worker, algoritma target ukuran, library |
 | `docs/userflow.md` | Alur satu halaman dan state UI |
-| `docs/milestones.md` | Milestone 1–5 + kriteria selesai |
+| `docs/milestones.md` | Status proyek, milestone beserta kriteria selesai, daftar perawatan |
 | `docs/design.md` | Gaya visual "panel instrumen" |
 
 ## Aturan Privasi & Offline (WAJIB, tidak boleh dilanggar)
