@@ -42,6 +42,21 @@ if (existsSync(join(DIST, 'sw.js'))) {
   if (!/clientsClaim\(\)/.test(sw)) masalah.push('sw.js tidak memanggil clientsClaim()');
 }
 
+// Precache diunduh satu per satu (Workbox), dan offline baru aktif setelah semuanya tersimpan.
+// Banyak file kecil = lama siap di jaringan seluler, jadi jumlahnya dibatasi.
+const BATAS_FILE_PRECACHE = 60;
+if (existsSync(join(DIST, 'sw.js'))) {
+  const sw = readFileSync(join(DIST, 'sw.js'), 'utf8');
+  const tersimpan = new Set([...sw.matchAll(/url:"([^"]+)"/g)].map((m) => m[1]));
+  if (tersimpan.size > BATAS_FILE_PRECACHE)
+    masalah.push(`precache berisi ${tersimpan.size} file (batas ${BATAS_FILE_PRECACHE}): gabungkan potongan kecil`);
+  // File di atas maximumFileSizeToCacheInBytes dilewati tanpa galat; tanpanya fitur itu mati saat offline.
+  const dirAset = join(DIST, 'assets');
+  for (const n of readdirSync(dirAset)) {
+    if (/\.(js|mjs|css|woff2)$/.test(n) && !tersimpan.has(`assets/${n}`)) masalah.push(`assets/${n} tidak ikut precache`);
+  }
+}
+
 // (c) ikon manifest
 if (existsSync(join(DIST, 'manifest.webmanifest'))) {
   const manifest = JSON.parse(readFileSync(join(DIST, 'manifest.webmanifest'), 'utf8'));

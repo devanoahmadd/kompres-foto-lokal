@@ -4,15 +4,17 @@
  * karena CSP `connect-src 'none'` memblokir semua request.
  */
 
-type Pemuat = () => Promise<string>;
-
-const keNama = (rekam: Record<string, Pemuat>) =>
+const keNama = <T>(rekam: Record<string, T>) =>
   new Map(Object.entries(rekam).map(([jalur, muat]) => [jalur.slice(jalur.lastIndexOf('/') + 1), muat]));
 
 const FONT = keNama(
   import.meta.glob<string>('../../node_modules/pdfjs-dist/standard_fonts/*.{pfb,ttf}', { query: '?inline', import: 'default' }),
 );
-const CMAP = keNama(import.meta.glob<string>('../../node_modules/pdfjs-dist/cmaps/*.bcmap', { query: '?inline', import: 'default' }));
+/** CMap jarang dipakai (PDF beraksara CJK), jadi satu potongan itu baru dimuat saat diminta. */
+async function muatCmap(nama: string): Promise<string | undefined> {
+  const { default: semua } = await import('./cmapData');
+  return keNama(semua).get(nama);
+}
 
 export function dataUrlKeBytes(dataUrl: string): Uint8Array {
   const biner = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
@@ -24,9 +26,9 @@ export function dataUrlKeBytes(dataUrl: string): Uint8Array {
 /** Pengganti `BinaryDataFactory` pdf.js: hanya membaca dari bundel lokal. */
 export class DataPdfLokal {
   async fetch({ kind, filename }: { kind: string; filename: string }): Promise<Uint8Array> {
-    const sumber = kind === 'standardFontDataUrl' ? FONT : kind === 'cMapUrl' ? CMAP : null;
-    const muat = sumber?.get(filename);
-    if (!muat) throw new Error(`Sumber daya PDF tidak tersedia: ${kind} ${filename}`);
-    return dataUrlKeBytes(await muat());
+    const dataUrl =
+      kind === 'standardFontDataUrl' ? await FONT.get(filename)?.() : kind === 'cMapUrl' ? await muatCmap(filename) : undefined;
+    if (!dataUrl) throw new Error(`Sumber daya PDF tidak tersedia: ${kind} ${filename}`);
+    return dataUrlKeBytes(dataUrl);
   }
 }
