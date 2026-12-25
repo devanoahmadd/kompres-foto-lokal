@@ -29,13 +29,19 @@
   color: var(--teks-2);
 }
 
-/* Lampu status: hijau berdenyut pelan selama aplikasi offline-siap. */
+/* Lampu status: hijau berdenyut pelan bila siap offline; oranye diam bila belum. */
 .led-hidup {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--led-hijau);
   animation: denyut 2.4s ease-in-out infinite;
+}
+
+.led-hidup.menunggu {
+  background: var(--sinyal);
+  animation: none;
 }
 
 @keyframes denyut {

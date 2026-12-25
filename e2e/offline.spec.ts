@@ -33,6 +33,7 @@ test('aplikasi tetap terbuka offline, tanpa request eksternal dan tanpa storage'
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await expect(page.getByText('Siap dipakai offline')).toBeVisible();
 
   const luar = requests.filter((u) => !u.startsWith(baseURL ?? '') && !u.startsWith('data:') && !u.startsWith('blob:'));
   expect(luar, 'request ke luar origin lokal').toEqual([]);

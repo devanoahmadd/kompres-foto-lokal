@@ -37,6 +37,8 @@ Untuk yang paham teknis: buka DevTools, tab Network, lalu kompres foto. Kamu han
 
 Memasang itu opsional, tetapi membuat aplikasi bisa dipakai tanpa internet. Di dalam aplikasi, buka laci Bantuan dan lihat bagian "Pasang di perangkat ini".
 
+Sebelum mematikan internet, tunggu sampai di bagian atas aplikasi tertulis **Siap dipakai offline**. Di iPhone dan iPad, buka dulu aplikasinya dari ikon di Layar Utama saat masih online, lalu tunggu tulisan itu muncul di sana.
+
 ### Android (Chrome)
 
 1. Buka alamat aplikasi di Chrome.

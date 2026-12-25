@@ -24,10 +24,12 @@ describe('App', () => {
     expect(html).toContain('aria-live="polite"');
   });
 
-  it('kepala: lampu offline dengan keterangan privasi', () => {
-    expect(html).toContain('Offline · file tidak pernah keluar dari perangkat ini');
+  it('kepala: sebelum service worker siap, tidak mengaku sudah bisa offline', () => {
+    expect(html).toContain('Menyiapkan offline…');
+    expect(html).not.toContain('Siap dipakai offline');
+    expect(html).toContain('file tidak pernah keluar dari perangkat ini');
     expect(html).not.toContain('laptop ini');
-    expect(html).toContain('class="led-hidup"');
+    expect(html).toContain('class="led-hidup menunggu"');
   });
 
   it('panel opsi kosong menjelaskan opsi foto dan PDF', () => {

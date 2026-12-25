@@ -13,6 +13,7 @@ import LayarProses from './components/LayarProses';
 import PdfOptions from './components/PdfOptions';
 import PreviewCompare from './components/PreviewCompare';
 import { useObjectUrl } from './hooks/useObjectUrl';
+import { useStatusOffline } from './hooks/useStatusOffline';
 import { useWorkerGambar } from './hooks/useWorkerGambar';
 import { useWorkerPdf } from './hooks/useWorkerPdf';
 import { alurReducer, type Hasil } from './lib/alur';
@@ -27,6 +28,7 @@ import { lebarPilihan, namaGambar } from './lib/namaHasil';
 import type { OpsiPdf } from './lib/pdf';
 import { usePasang } from './hooks/usePasang';
 import { deteksiPerangkat, sesuaikanResize } from './lib/perangkat';
+import { teksStatusOffline } from './lib/statusOffline';
 import { teksStatus } from './lib/teksStatus';
 import { terakhirMenang } from './lib/terakhirMenang';
 import './App.css';
@@ -46,6 +48,7 @@ export default function App() {
   // Batas ukuran foto dan kanvas mengikuti jenis perangkat (HP punya memori/kanvas lebih kecil).
   const [perangkat] = useState(() => deteksiPerangkat(navigator));
   const { info: infoPasang, pasang } = usePasang(perangkat);
+  const statusOffline = useStatusOffline();
   const idTerakhir = useRef(0);
   // Hanya file yang dipilih terakhir yang boleh dimuat (file besar bisa selesai dibaca belakangan).
   const [bacaTerakhir] = useState(() =>
@@ -289,9 +292,9 @@ export default function App() {
       <div className="halaman">
         <header className="kepala">
           <h1>Kompres Foto Lokal</h1>
-          <p className="kepala-status">
-            <span className="led-hidup" aria-hidden="true" />
-            Offline · file tidak pernah keluar dari perangkat ini
+          <p className="kepala-status" aria-live="polite">
+            <span className={`led-hidup${statusOffline === 'siap' ? '' : ' menunggu'}`} aria-hidden="true" />
+            {`${teksStatusOffline(statusOffline)} · file tidak pernah keluar dari perangkat ini`}
           </p>
           <button type="button" className="tombol-bantuan" onClick={() => bukaPanduan()}>
             <span className="bantuan-bulat angka" aria-hidden="true">
